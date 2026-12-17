@@ -6,7 +6,7 @@ The hosted demo runs entirely on free tiers with **no dependency on a local lapt
 
 | Component | Provider / service | Cost | Persistence |
 | --- | --- | --- | --- |
-| Web app (`droplink-web`) | Render **Free** web service, oregon, Node 22.16.0 | $0 | Ephemeral; rebuilt from GitHub `main` on every push |
+| Web app (`droplink-web`) | Render **Free** web service, oregon, Node 22.16.0 | $0 | Ephemeral; rebuilt from GitHub `main` (trigger via Render dashboard/API; connect the Render GitHub integration for push-triggered auto-deploy) |
 | Database | Isolated `droplink` schema in the workspace's existing Render free PostgreSQL (`coinleague-db`) | $0 | Render PostgreSQL (free instance expires 2027-01-13) |
 | Fiber testnet node (`fiber`) | Railway **Free** project `droplink`, Docker service from `fiber/` | $0 (uses part of Railway's $5/month free usage allowance) | Railway volume `fiber-volume`, 0.5 GB mounted at `/data` |
 
@@ -53,7 +53,7 @@ Browser → https://droplink-web.onrender.com   (Render Free, Next.js App Router
 
 - Dashboard: service `droplink-web`, id `srv-dci2r2flot8c73ds1rpg`, region `oregon`, plan `free`
 - URL: `https://droplink-web.onrender.com`
-- Repo/branch: `https://github.com/ndiuel/droplink.git` / `main` (auto-deploy on push)
+- Repo/branch: `https://github.com/ndiuel/droplink.git` / `main` (`autoDeployTrigger: commit` is set; because this service was created through the Render API without the Render GitHub App connection, deploys are triggered through the Render API/dashboard rather than a GitHub webhook — connect the GitHub integration in Render if you want push-triggered auto-deploys)
 - Build command: `npm ci && npm run build`
 - Start command: `npx prisma migrate deploy && npm run start`
 - Health check path: `/api/live` (always-200 liveness; `/api/health` reports DB + Fiber readiness)
@@ -131,8 +131,11 @@ On **2026-12-17** the complete creator → funding invoice → Node B payment �
 
 ### Redeploy the web app
 
-- Push to `main` on GitHub (`https://github.com/ndiuel/droplink.git`); Render auto-deploys `droplink-web`.
-- Or trigger a deploy in the Render dashboard / API for service `srv-dci2r2flot8c73ds1rpg`.
+- Push to `main` on GitHub (`https://github.com/ndiuel/droplink.git`), then trigger a deploy via the Render dashboard or the Render API:
+  ```powershell
+  # From the repo root; reads the Render API key from the local secrets file without printing it
+  node -e "const fs=require('fs');const k=fs.readFileSync('C:/Users/USER/.config/openchamber/secrets/fd8d7313a6ced03c79b09d5a0b88fcce','utf8').trim();fetch('https://api.render.com/v1/services/srv-dci2r2flot8c73ds1rpg/deploys',{method:'POST',headers:{Authorization:'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({commitId:require('child_process').execSync('git rev-parse HEAD',{encoding:'utf8'}).trim()})}).then(r=>r.text()).then(console.log)"
+  ```
 - Database migrations run automatically on start via `npx prisma migrate deploy` (idempotent).
 
 ### Redeploy / update the Railway Fiber container
