@@ -8,7 +8,9 @@ DropLink is a consumer-facing reward distribution platform built on **Nervos CKB
 
 ![DropLink landing page](docs/screenshots/landing-desktop.png)
 
-**Demo video:** [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) (2m 16s, narrated, recorded against the real app + CKB/Fiber testnet; script in `scripts/record-demo.mjs`, narration in `docs/demo/narration.json`).
+**Live demo:** **[https://droplink-web.onrender.com](https://droplink-web.onrender.com)** — hosted on Render + Railway free tiers (no laptop dependency; deployment details in [`docs/HOSTING.md`](docs/HOSTING.md)).
+
+**Demo video:** [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) (2m 36s, narrated, recorded against the **hosted app** at `https://droplink-web.onrender.com` with real CKB/Fiber testnet payments; script in `scripts/record-demo.mjs`, narration in `docs/demo/narration.json`).
 
 More screenshots (campaign detail and requirements, funding, claim checklist on desktop/mobile, dashboard, transactions) are in [`docs/screenshots/`](docs/screenshots).
 
@@ -35,11 +37,13 @@ More screenshots (campaign detail and requirements, funding, claim checklist on 
 | Unit, integration, security, live Fiber, and Playwright E2E tests | Run and passing — see [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) |
 | Social features with live credentials in this workspace | **Not live-tested** (no Discord/Telegram/X app credentials were provided); flows are unit/integration-tested with mocked APIs and become available when env credentials are added |
 | Analytics, social feeds, swaps, AI features | **Not implemented** (out of scope) |
-| Publicly hosted deployment | **Not hosted in this workspace** — needs a hosting account + reachable Fiber node; deployment steps below |
+| Publicly hosted deployment | **Live:** [https://droplink-web.onrender.com](https://droplink-web.onrender.com) — Render Free web + Railway Free Fiber node (persistent volume, authenticated RPC proxy) + isolated `droplink` schema in the workspace's existing free Render PostgreSQL; $0/month, no laptop dependency — see [`docs/HOSTING.md`](docs/HOSTING.md) |
 
 ---
 
 ## Architecture
+
+**Hosted topology (live):** Browser → Render Free Next.js web (`https://droplink-web.onrender.com`) → PostgreSQL schema `droplink` (Render) and HTTPS secret-path RPC proxy → Railway Free Fiber node (`fnn`, `/data` persistent volume, 500 CKB channel to the public `bottle` relay). The Railway container pings Render `/api/live` every 45s so both free services stay warm. Full runbook: [`docs/HOSTING.md`](docs/HOSTING.md).
 
 ```
 ┌────────────────────────────── Browser (Next.js client) ──────────────────────────────┐
@@ -103,7 +107,10 @@ e2e/droplink.spec.ts                # Playwright journeys against the real app +
 scripts/record-demo.mjs             # Records the narrated demo video (CDP screencast + real testnet flow)
 scripts/build-demo-video.mjs        # Assembles frames + narration audio into docs/demo/droplink-demo.mp4
 scripts/make-demo-audio.ps1         # Generates narration WAVs via Windows SAPI TTS
-docs/                               # Setup, social setup, submission package, test results, screenshots, demo video
+fiber/
+  Dockerfile, entrypoint.sh         # Fiber testnet node container (key gen, address, auto channel, keepalive)
+  rpc-proxy.py, railway.json        # /health + secret-path JSON-RPC proxy for Railway/public hosting
+docs/                               # Setup, hosting runbook, social setup, submission package, test results, screenshots, demo video
 ```
 
 ---
@@ -185,14 +192,16 @@ curl http://localhost:3000/api/health
 | --- | --- | --- |
 | `DATABASE_URL` | yes | PostgreSQL connection string |
 | `AUTH_SECRET` | yes | HMAC secret for httpOnly session cookies (32+ random bytes) |
-| `NEXT_PUBLIC_APP_URL` | yes | Public origin used in shareable claim links (e.g. `https://droplink.example`) |
-| `FIBER_RPC_URL` | yes | DropLink node JSON-RPC, server-side only (`http://127.0.0.1:8227`) |
+| `NEXT_PUBLIC_APP_URL` | yes | Local/public origin fallback for shareable claim links. Server-side `getAppUrl()` prefers `APP_URL`, then `RENDER_EXTERNAL_URL`, then `NEXT_PUBLIC_APP_URL` |
+| `FIBER_RPC_URL` | yes | DropLink node JSON-RPC, server-side only (`http://127.0.0.1:8227` locally; hosted demo uses an HTTPS secret-path proxy URL) |
 | `FIBER_RPC_TIMEOUT_MS` | no | Per-request Fiber timeout (default 15000) |
 | `FIBER_PAYMENT_POLL_TIMEOUT_MS` | no | How long a claim request polls Fiber before returning `PAYMENT_PENDING` (default 20000) |
 | `FIBER_PAYMENT_RECONCILE_GRACE_MS` | no | Grace window before an unknown payment session counts as failed (default 60000) |
 | `CKB_RPC_URL` | no | CKB testnet RPC for CCC eligibility checks (default `https://testnet.ckbapp.dev/`) |
 | `NEXT_PUBLIC_CKB_RPC_URL` | no | CKB RPC used by the browser CCC client (default `https://testnet.ckbapp.dev/`) |
-| `ENABLE_TEST_WALLET` / `NEXT_PUBLIC_ENABLE_TEST_WALLET` | no | Enables the local private-key test wallet in the UI. **Keep `false` in production.** |
+| `ENABLE_TEST_WALLET` / `NEXT_PUBLIC_ENABLE_TEST_WALLET` | no | Enables the test-wallet private-key sign-in in the UI. Disabled by default and **must stay `false` for production/mainnet**. The hosted **testnet** hackathon demo intentionally enables it so judges and the recorded video can reproduce the same flow with a disposable testnet key (clearly labeled TESTNET ONLY). |
+| `FIBER_AUTH_TOKEN` | host container only | Secret path segment for `fiber/rpc-proxy.py` on public hosts (Railway); set in the Railway/Render Fiber service env, not in the app |
+| `FIBER_KEEPALIVE_URL` | host container only | Outbound HTTP URL curled every 45s by the Fiber container so free/serverless hosts and the Render free web service stay awake (`https://droplink-web.onrender.com/api/live`) |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI` | no | Enable Discord membership/role eligibility (free OAuth2 app, no bot needed) |
 | `TELEGRAM_BOT_TOKEN` | no | Enable Telegram membership eligibility + deep-link account linking (free @BotFather bot, long polling, no public webhook needed) |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REDIRECT_URI` | no | Enable X account linking eligibility (OAuth2 + PKCE) |
@@ -273,7 +282,7 @@ See [`docs/SOCIAL_SETUP.md`](docs/SOCIAL_SETUP.md) for free provider setup.
 
 - Real wallets: **CCC connector** (`@ckb-ccc/connector-react`) supports CCC-compatible CKB wallets (JoyID, OKX, UniSat, UTXO Global, etc. on testnet). The connector is mounted lazily on first use.
 - Flow: request nonce → wallet signs a deterministic message (`signMessage`) → server verifies with CCC (`Signer.verifyMessage` + `Signer.fromSignature`) and checks the signer controls the claimed address → one-time nonce consumed → httpOnly, SameSite=Lax, HMAC-signed session cookie (7 days).
-- **Test wallet** (`ENABLE_TEST_WALLET=true` + `NEXT_PUBLIC_ENABLE_TEST_WALLET=true`): paste a disposable CKB testnet private key to sign the same login message locally. Used by the E2E tests; disabled by default in `.env.example` and must stay disabled in production.
+- **Test wallet** (`ENABLE_TEST_WALLET=true` + `NEXT_PUBLIC_ENABLE_TEST_WALLET=true`): paste a disposable CKB testnet private key to sign the same login message locally. Used by the E2E tests and the hosted testnet demo; disabled by default in `.env.example` and must stay disabled in production/mainnet.
 - Claimants use the same wallet sign-in so eligibility and "one claim per wallet" are tied to a verified address.
 
 ---
@@ -325,26 +334,37 @@ Other demo variants: cWBTC-gated campaign (0-balance wallet sees “Not met” w
 
 DropLink is a standard Next.js app plus PostgreSQL plus a server-side Fiber node RPC.
 
+### Live hosted deployment (Render + Railway free tiers, $0/month)
+
+- **Web app:** **[https://droplink-web.onrender.com](https://droplink-web.onrender.com)** — Render Free web service `droplink-web` (oregon) built from `main` (`npm ci && npm run build`, start `npx prisma migrate deploy && npm run start`), liveness health check `/api/live`.
+- **Database:** isolated `droplink` schema inside the workspace's existing Render PostgreSQL (`coinleague-db`) via `DATABASE_URL=…?schema=droplink`. Prisma migrations create and own only the `droplink` schema; CoinLeague's `public` tables are untouched. (Render allows one active free PostgreSQL per workspace, so the shared instance avoids a paid DB; the free DB expires 2027-01-13.)
+- **Fiber node:** Railway Free project `droplink` (service `fiber`, volume `fiber-volume` mounted at `/data`, 0.5 GB) running `fnn` v0.10.1 with a **ChannelReady** 500 CKB channel to the public `bottle` relay. `fiber/Dockerfile` builds the node; `fiber/rpc-proxy.py` serves `/health` and the JSON-RPC endpoint at a secret path, and the container curls `https://droplink-web.onrender.com/api/live` every 45s so both free services stay awake. No dependency on any local machine.
+- **Hosted demo mode:** CKB + Fiber **testnet** with the test-wallet sign-in intentionally enabled so reviewers and the recorded demo can replay the same flow using disposable testnet keys. It is labeled TESTNET ONLY in the UI and must be disabled for mainnet/production.
+- **Verified:** `GET https://droplink-web.onrender.com/api/health` → `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}`; the full creator → fund → share → claim → ledger journey was recorded live against the hosted URL on 2026-12-17 (`docs/demo/droplink-demo.mp4`, 2m 36s).
+
+Architecture of the hosted demo:
+
+```
+Browser → https://droplink-web.onrender.com   (Render Free, Next.js)
+              ├── PostgreSQL schema "droplink" (Render coinleague-db)
+              └── HTTPS POST /<secret-path> → rpc-proxy.py → fnn RPC (Railway Free, /data volume)
+                                      ↑
+                     fnn ↔ 500 CKB channel ↔ bottle relay ↔ claimant/creator Fiber wallets
+```
+
+The Railway container's 45s keep-alive ping hits Render `/api/live` (outbound traffic keeps Railway's free service awake and keeps Render's free service from spinning down). Full deployment runbook, Railway commands, secrets layout and free-tier caveats: [`docs/HOSTING.md`](docs/HOSTING.md).
+
+### Self-hosted / general deployment
+
 1. **Database:** provision managed PostgreSQL; run `npx prisma migrate deploy` with `DATABASE_URL` set.
-2. **Fiber node:** run `fnn` v0.10.1 on a host reachable from the app server (private network / loopback), keep its RPC bound to `127.0.0.1` (or behind an authenticated proxy), keep a funded channel with usable outbound liquidity and testnet CKB, and back up `ckb/key` + `fiber/` + `FIBER_SECRET_KEY_PASSWORD`. Do not expose the RPC publicly.
-3. **App host (e.g. Vercel or a Node server):** set the environment variables from `.env.example` (`AUTH_SECRET`, `DATABASE_URL`, `FIBER_RPC_URL`, `NEXT_PUBLIC_APP_URL` = public HTTPS origin, `CKB_RPC_URL`; keep `ENABLE_TEST_WALLET=false` and `NEXT_PUBLIC_ENABLE_TEST_WALLET=false`). Build with `npm run build`, start with `npm run start`.
+2. **Fiber node:** run `fnn` v0.10.1 on a host reachable from the app server (private network / loopback), keep its RPC bound to `127.0.0.1` (or behind `fiber/rpc-proxy.py` with `FIBER_AUTH_TOKEN` when the host exposes a public HTTP port), keep a funded channel with usable outbound liquidity and testnet CKB, and back up `ckb/key` + `fiber/` + `FIBER_SECRET_KEY_PASSWORD`. Never expose an unauthenticated RPC.
+3. **App host (Vercel, Render, a Node server, etc.):** set the environment variables from `.env.example` (`AUTH_SECRET`, `DATABASE_URL`, `FIBER_RPC_URL`, `APP_URL` or `NEXT_PUBLIC_APP_URL` = public HTTPS origin, `CKB_RPC_URL`). Keep `ENABLE_TEST_WALLET=false` and `NEXT_PUBLIC_ENABLE_TEST_WALLET=false` for production/mainnet (the hosted testnet hackathon demo enables them deliberately). Build with `npm run build`, start with `npm run start`.
 4. **Reconciliation:** schedule `npm run fiber:reconcile` (e.g. every minute) or rely on claim-status polling. Both reconcile, neither resends payments blindly.
-5. **Share links:** `NEXT_PUBLIC_APP_URL` must be the public origin so copied links and QR/share destinations are correct.
+5. **Share links:** `getAppUrl()` resolves `APP_URL` → `RENDER_EXTERNAL_URL` → `NEXT_PUBLIC_APP_URL`, so copied links and OAuth redirects use the public origin without rebuilding.
 
-**Hosted interface status:** this workspace did not have hosting credentials or a publicly reachable Fiber node, so a public URL was not deployed. The production build runs locally at `http://localhost:3000` and passed the full E2E suite there.
+### Optional all-Render Blueprint (requires a paid plan / payment method)
 
-### Render deployment (prepared)
-
-A complete Render Blueprint is included:
-
-- **`render.yaml`** — creates three resources in one region:
-  - `droplink-web` (Node web service): `npm ci && npm run build`, start `npx prisma migrate deploy && npm run start`, health check `/api/live` (liveness; `/api/health` reports DB + Fiber readiness), Postgres wired via `DATABASE_URL`, `AUTH_SECRET` generated by Render.
-  - `droplink-fiber` (private Docker service from `fiber/Dockerfile`): runs `fnn` v0.10.1 on testnet, persistent 1 GB disk at `/data`, RPC bridged from Render's private port to loopback via `socat` (never publicly exposed), generates a node key on first boot, prints its testnet funding address in the logs, and automatically opens a 500 CKB channel to the public `bottle` relay once funded from the faucet.
-  - `droplink-db` (Render PostgreSQL).
-- **`src/app/api/live/route.ts`** — always-200 liveness probe for Render health checks.
-- **`getAppUrl()`** now resolves `APP_URL` → `RENDER_EXTERNAL_URL` → `NEXT_PUBLIC_APP_URL`, so share links and OAuth callbacks work on Render without rebuilding.
-
-Step-by-step guide (including first-boot faucet funding, plans/caveats and manual setup without the Blueprint): [`docs/RENDER_DEPLOY.md`](docs/RENDER_DEPLOY.md).
+`render.yaml` can create the web app, PostgreSQL, and a private Fiber Docker service in one region on Render. Render's private service with a disk and a paid database require a payment method on file (the free workspace failed with `402 Payment information is required`), which is why the live zero-cost deployment keeps the Fiber node on Railway Free and the database in the existing free Render instance. The Blueprint remains useful for a paid, single-provider production setup — see [`docs/RENDER_DEPLOY.md`](docs/RENDER_DEPLOY.md).
 
 ---
 
@@ -355,12 +375,13 @@ Step-by-step guide (including first-boot faucet funding, plans/caveats and manua
 - **Native CKB rewards only.** UDT invoices are rejected with `UNSUPPORTED_ASSET` even though any UDT can gate eligibility.
 - **UDT rule assumes the standard xUDT/sUDT amount layout** (first 16 bytes of cell data as u128 LE). Custom token scripts are validated for this layout at creation; non-standard assets should use the generic NFT / asset type-script rule instead. Symbol and decimals for custom UDTs are creator-supplied display metadata (CKB has no on-chain decimals/symbol); the type script is what is verified.
 - **Spore cluster gating** and generic NFT collection gating are covered by integration tests with mocked ownership data; live E2E verifies “hold any Spore” on testnet (using the test wallet that owns testnet Spores). Live testing a specific cluster requires minting/owning a Spore in that cluster.
-- **Social eligibility code is not live-tested in this workspace** because no Discord/Telegram/X app credentials or public deployment were provided. All provider flows are implemented and exercised against mocked provider APIs (OAuth exchange/refresh, states, roles, membership, follow, rate limits, API-tier denial, Telegram `/start`). Add free credentials per [`docs/SOCIAL_SETUP.md`](docs/SOCIAL_SETUP.md) to enable them; the create form disables unconfigured providers.
+- **Social eligibility code is not live-tested in this workspace** because no Discord/Telegram/X app credentials or bot token were provided. All provider flows are implemented and exercised against mocked provider APIs (OAuth exchange/refresh, states, roles, membership, follow, rate limits, API-tier denial, Telegram `/start`). Add free credentials per [`docs/SOCIAL_SETUP.md`](docs/SOCIAL_SETUP.md) to enable them; the create form disables unconfigured providers.
 - **X follow verification depends on X API access tier** (`follows.read` / following lookup). Free X apps may be denied; the rule then reports “unavailable” and is disabled unless `X_ENABLE_FOLLOW_CHECK=true`.
 - **Telegram bot worker uses long polling** and assumes a single app instance; multi-instance deployments would need a webhook or a dedicated worker. Telegram live testing additionally needs a bot token and a test channel/group where the bot is an administrator (no public URL required).
 - **Social uniqueness is per linked account**, not per person: someone controlling multiple Discord/Telegram/X accounts can still claim once per wallet. One social account cannot be linked to multiple wallets and each wallet can claim once.
 - **Single receiving/sending Fiber node.** No node failover or multi-node liquidity management; if the node is unreachable, funding verification returns a clear 503 and pending payments stay pending until reconciliation.
-- **Fiber RPC is unauthenticated on localhost.** It must be kept private; the official SDK client used here has no bearer-token option, so deployment requires network isolation for the RPC port.
+- **Hosted free-tier specifics:** the live demo runs on Render Free (web) + Railway Free (Fiber node with 0.5 GB volume and $5/month usage allowance) with the test-wallet sign-in intentionally enabled for this testnet hackathon build. The hosted DB is an isolated `droplink` schema inside the workspace's existing free Render PostgreSQL (`coinleague-db`, expires 2027-01-13); it does not alter CoinLeague tables, but a dedicated database is recommended for a longer-lived or production deployment. The Railway keep-alive ping depends on outbound traffic; if a free service is paused or exceeds its allowance, the UI stays honest and reports `FIBER_UNAVAILABLE` until it recovers. Do not run `ENABLE_TEST_WALLET=true` on mainnet/production.
+- **Fiber RPC exposure:** local RPC is bound to `127.0.0.1`; the hosted Fiber container exposes only `/health` plus a high-entropy secret-path JSON-RPC proxy (`fiber/rpc-proxy.py`). The official SDK client has no bearer-token option, so this path token is the access control; keep it in server-side env vars (never in the browser or git) and rotate it if leaked.
 - **Partial-payout edge case:** a payment that Fiber reports as `Failed` after the client-side timeout is still reconciled from `get_payment`; an unknown session is only failed after the grace window. If a node loses its payment database, reconciliation cannot recover history — node backups are required.
 - **One claim per wallet address**, not per person. Sybil resistance beyond wallet ownership is out of scope (no CAPTCHA, phone, or social verification).
 - **No admin panel, no campaign editing/cancelling, no charts/analytics.** Campaign fields are immutable after creation.
@@ -373,8 +394,9 @@ Step-by-step guide (including first-boot faucet funding, plans/caveats and manua
 
 - [`docs/FIBER_NODE_SETUP.md`](docs/FIBER_NODE_SETUP.md) — exact Fiber testnet node install, funding, channel, credentials instructions
 - [`docs/SOCIAL_SETUP.md`](docs/SOCIAL_SETUP.md) — free setup for Discord, Telegram and X eligibility (env vars, verification flows, security notes, live test checklist)
-- [`docs/RENDER_DEPLOY.md`](docs/RENDER_DEPLOY.md) — Render Blueprint deployment guide (web + PostgreSQL + private Fiber node container, first-boot faucet funding, caveats)
+- [`docs/HOSTING.md`](docs/HOSTING.md) — live hosted deployment runbook (Render Free web + Railway Free Fiber node + isolated `droplink` DB schema, secrets, Railway commands, verification, free-tier caveats)
+- [`docs/RENDER_DEPLOY.md`](docs/RENDER_DEPLOY.md) — optional all-Render Blueprint deployment guide (web + PostgreSQL + private Fiber node container, requires a paid plan/payment method)
 - [`docs/SUBMISSION.md`](docs/SUBMISSION.md) — hackathon submission package (summary, market, team, video script, technical breakdown, roadmap, GTM, AI allowance)
-- [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) — recorded test runs
-- [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) — narrated demo video (2m 16s) + `docs/demo/narration.json`, `timeline.json`, `audio/`
-- [`docs/screenshots/`](docs/screenshots) — product screenshots (desktop + mobile)
+- [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) — recorded test runs, hosted deployment verification, and hosted demo video details
+- [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) — narrated demo video recorded against the hosted app (2m 36s) + `docs/demo/narration.json`, `timeline.json`, `audio/`
+- [`docs/screenshots/`](docs/screenshots) — product screenshots captured against the hosted app (desktop + mobile)

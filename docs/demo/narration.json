@@ -1,8 +1,8 @@
 [
   {
     "id": "s0-landing",
-    "caption": "DropLink — Create. Fund. Share. Distribute.",
-    "text": "DropLink turns a CKB reward pool into one shareable link. Create, fund, share, and distribute. Fiber Network powers every payout, while CKB verifies eligibility."
+    "caption": "— Live at droplink-web.onrender.com · Create. Fund. Share. Distribute.",
+    "text": "DropLink turns a CKB reward pool into one shareable link. Create, fund, share, and distribute. It's live on Render at droplink dash web dot onrender dot com, with Fiber powering every payout and CKB verifying eligibility."
   },
   {
     "id": "s1-signin",
@@ -36,7 +36,7 @@
   },
   {
     "id": "s7-outro",
-    "caption": "DropLink — Create. Fund. Share. Distribute.",
-    "text": "Fiber powers the payouts. CKB verifies eligibility. And DropLink manages campaign funds transparently, clearly disclosed in the product. Create your first drop at DropLink."
+    "caption": "— Live at droplink-web.onrender.com",
+    "text": "Fiber powers the payouts. CKB verifies eligibility. And DropLink manages campaign funds transparently, clearly disclosed in the product. Create your first drop at droplink dash web dot onrender dot com."
   }
 ]

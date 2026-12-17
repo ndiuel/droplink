@@ -1,12 +1,14 @@
 # Deploying DropLink on Render
 
+> **Live deployment (2026-12-17):** <https://droplink-web.onrender.com> — **not** created from this paid Blueprint. The live zero-cost deployment uses Render **Free** for `droplink-web`, an isolated `droplink` schema in the workspace's existing free Render PostgreSQL (`coinleague-db`), and a **Railway Free** Fiber node with a persistent volume and authenticated RPC proxy. Render requires a payment method for a private Fiber service with a disk and for a dedicated database. Full live runbook: [`HOSTING.md`](HOSTING.md).
+
 This repository is prepared for Render with:
 
-- **`render.yaml`** — Render Blueprint for the web app, a PostgreSQL database, and a private Fiber testnet node container.
-- **`fiber/Dockerfile` + `fiber/entrypoint.sh`** — Fiber node v0.10.1 image (persistent disk, loopback RPC bridged to Render's private port with `socat`, first-boot key generation + address derivation, automatic 500 CKB channel opening once funded).
+- **`render.yaml`** — optional all-Render Blueprint for the web app, a PostgreSQL database, and a private Fiber testnet node container (requires a paid plan / payment method on file).
+- **`fiber/Dockerfile` + `fiber/entrypoint.sh` + `fiber/rpc-proxy.py`** — Fiber node v0.10.1 image (persistent disk, loopback RPC, authenticated HTTP proxy on `$PORT`, first-boot key generation + address derivation, automatic 500 CKB channel opening once funded).
 - **`/api/live`** — always-200 liveness endpoint used as the Render health check; `/api/health` still reports database + Fiber readiness.
 
-> **Not yet deployed from this workspace.** A Render deployment needs (1) your Render account/API key, (2) a Git repository Render can pull (GitHub/GitLab — push this folder), and (3) testnet CKB from the faucet for the new Fiber node after its first boot.
+> **Plan note:** the managed Render plans below (private service with disk, paid Postgres) need a payment method on file. For the zero-cost hackathon deployment, see [`HOSTING.md`](HOSTING.md) (Render Free web + Railway Free Fiber node + shared free DB schema).
 
 ---
 
@@ -14,9 +16,9 @@ This repository is prepared for Render with:
 
 | Resource | Type | Purpose | Notes |
 | --- | --- | --- | --- |
-| `droplink-web` | Web Service (Node) | Next.js app | Build `npm ci && npm run build`; start `npx prisma migrate deploy && npm run start`; health check `/api/live`; free plan can spin down when idle — use Starter for an always-on demo |
-| `droplink-db` | PostgreSQL | App database | `DATABASE_URL` injected automatically; free plan availability/expiry depends on Render's current offering |
-| `droplink-fiber` | Private Service (Docker) | Fiber testnet node (`fnn` v0.10.1) | Private network only (not public), 1 GB persistent disk at `/data`; requires a paid instance type on most Render accounts (`plan: starter` in the blueprint) |
+| `droplink-web` | Web Service (Node) | Next.js app | Build `npm ci && npm run build`; start `npx prisma migrate deploy && npm run start`; health check `/api/live`; the live deployment uses the **free** plan with keep-alive |
+| `droplink-db` | PostgreSQL | App database | `DATABASE_URL` injected automatically; the Blueprint uses paid `basic_256mb` because Render allows one active free database per workspace |
+| `droplink-fiber` | Private Service (Docker) | Fiber testnet node (`fnn` v0.10.1) | Private network only (not public), 1 GB persistent disk at `/data`; requires a paid instance type (`0.5c-512mb`) and a payment method |
 
 All three are placed in `oregon` so the web app reaches the Fiber node at `http://droplink-fiber:8227` over Render's private network. Change the region in all three places if you prefer another region.
 
@@ -115,23 +117,21 @@ Saving env vars in Render triggers a redeploy; `NEXT_PUBLIC_*` variables (`NEXT_
 
 - **Free web services spin down** after inactivity and cold-start on the next request (the first request can take tens of seconds). Use a paid instance for a live demo/judging window.
 - **Persistent disk:** the Fiber node's key, channel store and config live in `/data`. Do not delete the disk or run two instances against it. Back up `/data` (or at least `ckb/key` + `fiber/store`) and store `FIBER_SECRET_KEY_PASSWORD` separately.
-- **Fiber RPC is not public.** `fnn` refuses unauthenticated non-loopback binds, so the container keeps RPC on `127.0.0.1:18227` and `socat` exposes it only on Render's private service port (`$PORT`, default 8227).
+- **Fiber RPC is not public.** `fnn` keeps RPC on `127.0.0.1:18227`; `fiber/rpc-proxy.py` serves `/health` and forwards only `POST /<FIBER_AUTH_TOKEN>` to loopback. Set `FIBER_AUTH_TOKEN` when using a public HTTP port (Railway) and leave it unset/private on Render private networking. Never expose an unauthenticated RPC.
 - **Fiber node key generation:** on first boot the key is written to `/data/ckb/key` and derived addresses are cached in `/data/address.txt`; `fnn` encrypts the key on that same first start. Keep the service stable while funding/channel opening completes.
 - **Cold starts / downtime** of the Fiber service delay funding verification and claim reconciliations; the app reports `FIBER_UNAVAILABLE` (503) and keeps pending claims pending until the node recovers — no blind resends.
 - **Migrations** run on every web start via `npx prisma migrate deploy` (idempotent).
 - **HTTPS & cookies:** Render serves HTTPS, so session cookies are `Secure`. Do not set `ALLOW_INSECURE_COOKIES` on Render.
-- **Test wallet stays disabled** in the Render blueprint (`ENABLE_TEST_WALLET=false`, `NEXT_PUBLIC_ENABLE_TEST_WALLET=false`); creators/claimants use real CCC-compatible CKB wallets.
+- **Test wallet:** the Blueprint and the live hosted **testnet** demo set `ENABLE_TEST_WALLET=true` and `NEXT_PUBLIC_ENABLE_TEST_WALLET=true` so reviewers can replay the recorded flow with a disposable testnet key (labeled TESTNET ONLY). **Set both to `false` for production/mainnet.**
 - **Mainnet / production:** this blueprint runs CKB **testnet** with the MVP's application-managed funds. See README "Known limitations" before handling real value.
 
 ---
 
-## Deploying via the Render API with an API key
+## Live deployment used the Render API + Railway CLI
 
-When you provide a Render API key and a Git repo URL containing this project, the deployment can also be driven through the Render API (or the Blueprint dashboard flow above). Required inputs:
+The live testnet deployment was created programmatically:
 
-1. **Render API key** (`rkey_…`) — keep it secret, never commit it.
-2. **Git repository URL** (GitHub/GitLab) with this folder pushed (Render deploys from Git; `render.yaml` should be at the repo root).
-3. **`FIBER_SECRET_KEY_PASSWORD`** for the Fiber node container (or generated during setup and stored securely).
-4. Optionally the Render **owner/workspace ID** if the account belongs to multiple workspaces.
+1. **Render web service** `droplink-web` (free plan, oregon, Node 22.16.0) via the Render API, with `DATABASE_URL` pointing at the internal `coinleague-db` connection string plus `?schema=droplink`, and `FIBER_RPC_URL` pointing at the Railway proxy URL. No paid Render resources were created (paying for a dedicated DB/private Fiber service failed with `402 Payment information is required` without a card).
+2. **Railway Fiber node** (`fiber` service + 0.5 GB volume at `/data`) via the Railway CLI, built from `fiber/` with `fiber/railway.json`, `FIBER_AUTH_TOKEN` and `FIBER_KEEPALIVE_URL` set in Railway variables; node address funded from the testnet faucet; 500 CKB channel opened automatically to `bottle`.
 
-The Blueprint dashboard flow (`New + → Blueprint`) is the least error-prone path because Render validates `render.yaml` against your account's available plans and regions before creating anything.
+Exact commands, variable names, verification and caveats are in [`HOSTING.md`](HOSTING.md). The Blueprint dashboard flow (`New + → Blueprint`) remains the simplest single-provider deployment once a paid Render plan/payment method is available.
