@@ -3,30 +3,34 @@
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --color-ink: #0b1b2b;
-  --color-ink-soft: #2f4255;
-  --color-muted: #5f6f80;
-  --color-faint: #8b98a6;
-  --color-line: #e4e9e6;
-  --color-line-strong: #cfd8d3;
-  --color-surface: #f6f8f7;
-  --color-surface-2: #eef2f0;
-  --color-brand: #0f7a4f;
-  --color-brand-dark: #0b5e3d;
-  --color-brand-soft: #e8f4ee;
-  --color-brand-tint: #f2f9f5;
-  --color-warning: #a85a06;
-  --color-warning-soft: #fdf3e3;
-  --color-danger: #b42318;
-  --color-danger-soft: #fdecea;
-  --color-info: #1f4fb8;
-  --color-info-soft: #edf2fd;
+  --color-ink: #14142b;
+  --color-ink-soft: #34345c;
+  --color-muted: #62628a;
+  --color-faint: #9494b7;
+  --color-line: #e5e6f2;
+  --color-line-strong: #cdd0e8;
+  --color-surface: #f6f7fc;
+  --color-surface-2: #eceef9;
+  --color-brand: #4338ca;
+  --color-brand-dark: #342da6;
+  --color-brand-soft: #eceeff;
+  --color-brand-tint: #f4f5ff;
+  --color-accent: #ff6b3d;
+  --color-accent-dark: #d9481b;
+  --color-accent-soft: #fff1e8;
+  --color-accent-tint: #fff8f3;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3e2;
+  --color-danger: #c22a3f;
+  --color-danger-soft: #fdecef;
+  --color-info: #2563eb;
+  --color-info-soft: #eef3ff;
 
   --radius-card: 18px;
   --radius-control: 11px;
 
-  --shadow-soft: 0 1px 2px rgba(11, 27, 43, 0.04), 0 10px 30px -18px rgba(11, 27, 43, 0.22);
-  --shadow-pop: 0 2px 4px rgba(11, 27, 43, 0.05), 0 18px 44px -20px rgba(11, 27, 43, 0.28);
+  --shadow-soft: 0 1px 2px rgba(20, 20, 43, 0.04), 0 10px 30px -18px rgba(20, 20, 43, 0.2);
+  --shadow-pop: 0 2px 4px rgba(20, 20, 43, 0.05), 0 18px 44px -20px rgba(20, 20, 43, 0.28);
 }
 
 @layer base {
@@ -45,7 +49,7 @@
   }
 
   ::selection {
-    background: #cfe9dc;
+    background: #d9dbff;
     color: var(--color-ink);
   }
 
@@ -103,13 +107,13 @@
   }
 
   .field-input:hover {
-    border-color: #b9c6bf;
+    border-color: #b1b5db;
   }
 
   .field-input:focus {
     outline: none;
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px rgba(15, 122, 79, 0.14);
+    box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.14);
   }
 
   .field-input[aria-invalid="true"] {
@@ -123,7 +127,7 @@
   .field-textarea:focus {
     outline: none;
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px rgba(15, 122, 79, 0.14);
+    box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.14);
   }
 
   .btn {
@@ -137,11 +141,20 @@
 
   .btn-primary {
     @apply bg-brand text-white;
-    box-shadow: 0 1px 2px rgba(11, 94, 61, 0.25);
+    box-shadow: 0 1px 2px rgba(52, 45, 166, 0.28);
   }
 
   .btn-primary:hover:not(:disabled) {
     background: var(--color-brand-dark);
+  }
+
+  .btn-accent {
+    @apply bg-accent text-ink;
+    box-shadow: 0 1px 2px rgba(217, 72, 27, 0.25);
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background: #ff7d55;
   }
 
   .btn-dark {
@@ -149,7 +162,7 @@
   }
 
   .btn-dark:hover:not(:disabled) {
-    background: #14293d;
+    background: #24244a;
   }
 
   .btn-secondary {
@@ -158,7 +171,7 @@
 
   .btn-secondary:hover:not(:disabled) {
     background: var(--color-surface);
-    border-color: #b9c6bf;
+    border-color: #b1b5db;
   }
 
   .btn-ghost {
@@ -203,7 +216,7 @@
   width: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #d5ddd8;
+  background: #d4d6ea;
   border-radius: 999px;
 }
 .scroll-thin::-webkit-scrollbar-track {

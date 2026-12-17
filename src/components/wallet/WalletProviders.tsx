@@ -15,7 +15,8 @@ import { useRouter } from "next/navigation";
 import { ccc as connectorCcc, Connector } from "@ckb-ccc/connector-react";
 import { ccc as coreCcc } from "@ckb-ccc/core";
 import { apiFetch, ApiError } from "@/lib/client/api";
-import { CheckIcon, CloseIcon, SpinnerIcon, WalletIcon } from "@/components/icons";
+import { DEMO_TEST_PRIVATE_KEY } from "@/lib/demo-constants";
+import { CheckIcon, CloseIcon, SparkIcon, SpinnerIcon, WalletIcon } from "@/components/icons";
 import { Notice } from "@/components/ui";
 
 // Borrowed testnet client for the connector and test-wallet signer.
@@ -485,6 +486,20 @@ function WalletDialog() {
                     Sign in
                   </button>
                 </div>
+                <button
+                  type="button"
+                  className="btn btn-accent mt-2.5 h-11 w-full text-[13.5px]"
+                  disabled={auth.signingIn}
+                  onClick={() => void auth.signInWithTestKey(DEMO_TEST_PRIVATE_KEY)}
+                  data-testid="demo-key-signin"
+                >
+                  {auth.signingIn ? <SpinnerIcon size={16} /> : <SparkIcon size={15} />}
+                  Sign in with demo testnet key
+                </button>
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
+                  Public disposable testnet key used in the DropLink demo (holds testnet cWBTC and Spores). It only signs
+                  the login message. Never use it for real funds.
+                </p>
               </div>
             ) : null}
 

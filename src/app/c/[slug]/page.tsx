@@ -8,6 +8,7 @@ import { RequirementList } from "@/components/requirements";
 import { ClockIcon, ShieldIcon, UsersIcon } from "@/components/icons";
 import { SlotProgress } from "@/components/ui";
 import { getPublicCampaign } from "@/lib/campaigns/service";
+import { isDemoModeEnabled } from "@/lib/config";
 import { formatCkb } from "@/lib/money";
 import { formatDateTime, timeUntil } from "@/lib/format";
 
@@ -145,6 +146,7 @@ export default async function PublicClaimPage({
               requirements={campaign.requirements}
               socialNotice={socialNotice}
               socialError={socialError}
+              demoMode={isDemoModeEnabled()}
             />
           </div>
         </section>

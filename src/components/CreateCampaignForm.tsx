@@ -343,9 +343,97 @@ export function CreateCampaignForm({
     },
   ];
 
+  type TemplateId = "giveaway" | "holders" | "hackathon";
+  const templates: { id: TemplateId; label: string; hint: string }[] = [
+    { id: "giveaway", label: "Social giveaway", hint: `2 CKB × 10 winners · ${availability.x ? "X rule added" : "first come"}` },
+    { id: "holders", label: "Holder perk", hint: `${defaultPreset?.symbol ?? "Token"} holders · 2 CKB × 10` },
+    { id: "hackathon", label: "Hackathon rewards", hint: "5 CKB × 10 finishers" },
+  ];
+
+  function applyTemplate(id: TemplateId) {
+    setError(null);
+    setFieldError(null);
+    if (id === "giveaway") {
+      setTitle("X Giveaway Drop");
+      setDescription(
+        "Thanks for following and supporting! 10 winners get 2 CKB each via Fiber — claim while slots last.",
+      );
+      setRewardCkb("2");
+      setMaxClaimants("10");
+      const next: Draft[] = [];
+      if (availability.xFollow) {
+        next.push({ key: nextKey(), kind: "X_FOLLOW", targetHandle: "" });
+      } else if (availability.x) {
+        next.push({ key: nextKey(), kind: "X_ACCOUNT" });
+      }
+      setDrafts(next);
+    } else if (id === "holders") {
+      setTitle("Holder Perk Drop");
+      setDescription(
+        `A reward for holders of ${defaultPreset?.symbol ?? "an on-chain asset"} on CKB testnet. Hold at least 1 ${defaultPreset?.symbol ?? "asset"} and claim once while slots last.`,
+      );
+      setRewardCkb("2");
+      setMaxClaimants("10");
+      setDrafts(
+        defaultPreset
+          ? [
+              {
+                key: nextKey(),
+                kind: "UDT_HOLD",
+                custom: false,
+                presetSymbol: defaultPreset.symbol,
+                tokenSymbol: defaultPreset.symbol,
+                tokenName: defaultPreset.name,
+                decimals: String(defaultPreset.decimals),
+                minAmount: "1",
+                script: { ...EMPTY_SCRIPT },
+              },
+            ]
+          : [],
+      );
+    } else {
+      setTitle("Hackathon Finisher Reward");
+      setDescription("A reward for builders who shipped a project on CKB and Fiber testnet. Claim once while slots last.");
+      setRewardCkb("5");
+      setMaxClaimants("10");
+      setDrafts([]);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
       <div className="space-y-5">
+        {/* Templates */}
+        <section className="card-flat p-4 sm:p-5" data-testid="campaign-templates">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-[14px] font-bold text-ink">Start with a template</h2>
+            <span className="text-[12px] text-muted">Editable — change anything below</span>
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            {templates.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => applyTemplate(t.id)}
+                className={`rounded-[12px] border px-3.5 py-2.5 text-left transition-colors ${
+                  t.id === "giveaway"
+                    ? "border-accent/40 bg-accent-tint hover:border-accent"
+                    : "border-line bg-white hover:border-brand/40 hover:bg-brand-tint"
+                }`}
+                data-testid={`template-${t.id}`}
+              >
+                <span className="block text-[13.5px] font-semibold text-ink">{t.label}</span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-muted">{t.hint}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2.5 text-[12px] leading-relaxed text-muted">
+            Social giveaways work out of the box as an open first-10 drop or with a wallet allowlist of winners. When your
+            free X app is configured, the giveaway template can require an X follow or linked X account.
+          </p>
+        </section>
+
         {/* Basics */}
         <section className="card-flat p-5 sm:p-6">
           <div className="mb-5 flex items-center gap-2.5">

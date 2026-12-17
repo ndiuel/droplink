@@ -38,6 +38,55 @@ const rules = [
   "Uncertain payments are reconciled with the Fiber node, never blindly resent",
 ];
 
+const useCases = [
+  {
+    tag: "Social giveaways",
+    title: "Give 2 CKB to 10 winners — or the first 10 who claim.",
+    body: "Run an X, Discord or Telegram giveaway without chasing wallet addresses or screenshots. Fund the pool once, share one link, and let automated rules decide who qualifies.",
+    points: ["First-come or X follow/account rules", "One claim per wallet", "Optional winner allowlist"],
+    highlight: true,
+  },
+  {
+    tag: "Token-holder perks",
+    title: "Reward holders of any CKB token or NFT.",
+    body: "Verify any xUDT/sUDT by type script, Spore NFTs or a collection — live on-chain, with no hardcoded token list.",
+    points: ["Any custom UDT", "Spore & collection NFTs", "Combine rules with AND logic"],
+    highlight: false,
+  },
+  {
+    tag: "Hackathon & quest rewards",
+    title: "Pay every finisher or beta tester in minutes.",
+    body: "Share one link with participants. Each eligible wallet submits its own Fiber invoice and gets the exact reward without gas or address collection.",
+    points: ["Fixed reward per claimant", "Hard cap on slots", "Automatic expiry"],
+    highlight: false,
+  },
+  {
+    tag: "DAO micro-grants",
+    title: "Send approved contributors a claim link.",
+    body: "Skip spreadsheets and manual transfers. Allowlist wallets or combine on-chain and social checks, then track every payout in one ledger.",
+    points: ["Wallet allowlists", "Live payment references", "Export-ready transaction history"],
+    highlight: false,
+  },
+];
+
+const trySteps = [
+  {
+    n: "1",
+    title: "Open the live demo drop",
+    body: "Use the pre-funded testnet campaign on this hosted app. No installation and no Fiber node needed.",
+  },
+  {
+    n: "2",
+    title: "Sign in with the demo test key",
+    body: "One click fills a disposable CKB testnet key. It only signs a login message — never a transaction.",
+  },
+  {
+    n: "3",
+    title: "Generate an invoice and claim 2 CKB",
+    body: "Press “Generate demo invoice”, then “Claim 2 CKB”. A real Fiber testnet payment lands in seconds with a payment reference.",
+  },
+];
+
 export default async function LandingPage() {
   const requestHeaders = await headers();
   const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -54,7 +103,7 @@ export default async function LandingPage() {
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-[0.55]"
           style={{
-            backgroundImage: "radial-gradient(#dfe7e2 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(#d6d9f2 1px, transparent 1px)",
             backgroundSize: "22px 22px",
             maskImage: "linear-gradient(to bottom, black, transparent)",
             WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
@@ -65,7 +114,7 @@ export default async function LandingPage() {
           <div>
             <span className="eyebrow rounded-full border border-brand/15 bg-brand-tint px-3 py-1.5">
               <SparkIcon size={14} />
-              Reward distribution on Fiber Network + CKB
+              Reward drops on Fiber Network + CKB
             </span>
             <h1 className="mt-5 text-balance text-[40px] leading-[1.04] font-extrabold tracking-[-0.035em] sm:text-[52px] lg:text-[58px]">
               Create. Fund.
@@ -73,12 +122,16 @@ export default async function LandingPage() {
               Share. <span className="text-brand">Distribute.</span>
             </h1>
             <p className="mt-5 max-w-[510px] text-pretty text-[17px] leading-relaxed text-ink-soft">
-              DropLink turns a CKB reward pool into one shareable link. Fiber payments handle every payout, so each
-              claimant gets the exact reward sent straight to their wallet.
+              DropLink turns a CKB reward pool into one shareable link for social giveaways, token-holder perks and
+              community rewards. Fiber pays every eligible claimant directly, while CKB verifies the rules.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link href="/dashboard/campaigns/new" className="btn btn-primary h-12 px-5 text-[15px]">
                 Create a Drop
+                <ArrowRightIcon size={17} />
+              </Link>
+              <Link href="/demo" className="btn btn-accent h-12 px-5 text-[15px]">
+                Try it live
                 <ArrowRightIcon size={17} />
               </Link>
               <a href="#how-it-works" className="btn btn-secondary h-12 px-5 text-[15px]">
@@ -97,7 +150,7 @@ export default async function LandingPage() {
 
           {/* Compact example campaign */}
           <div className="relative mx-auto w-full max-w-[460px] lg:mx-0 lg:justify-self-end">
-            <DistributionMotif className="absolute -top-14 -right-12 hidden w-[300px] text-brand/60 sm:block" />
+            <DistributionMotif className="absolute -top-14 -right-12 hidden w-[300px] text-accent/70 sm:block" />
             <div className="card relative z-10 p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <Pill tone="neutral" dot={false}>
@@ -187,6 +240,57 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      {/* Use cases */}
+      <section id="use-cases" className="scroll-mt-20 border-t border-line py-16 sm:py-24">
+        <div className="container-page">
+          <div className="max-w-[680px]">
+            <span className="eyebrow">Use cases</span>
+            <h2 className="mt-3 text-balance text-[30px] leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-[38px]">
+              One claim link for giveaways, holder perks and rewards.
+            </h2>
+            <p className="mt-3.5 text-[16px] leading-relaxed text-ink-soft">
+              Reward the people who show up for your community — on X, in Discord or Telegram, or on-chain. Set the rules
+              once and share the link.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {useCases.map((useCase) => (
+              <article
+                key={useCase.tag}
+                className={`card relative flex flex-col p-6 ${useCase.highlight ? "border-accent/35 bg-accent-tint" : ""}`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-bold tracking-wide uppercase ${
+                      useCase.highlight ? "bg-accent text-ink" : "bg-brand-soft text-brand-dark"
+                    }`}
+                  >
+                    {useCase.tag}
+                  </span>
+                  {useCase.highlight ? <SparkIcon size={17} className="text-accent-dark" /> : null}
+                </div>
+                <h3 className="mt-4 text-[20px] leading-snug font-bold tracking-[-0.02em]">{useCase.title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{useCase.body}</p>
+                <ul className="mt-4 space-y-1.5">
+                  {useCase.points.map((point) => (
+                    <li key={point} className="flex items-start gap-2 text-[13px] leading-snug text-ink-soft">
+                      <CheckIcon size={14} className={useCase.highlight ? "mt-0.5 shrink-0 text-accent-dark" : "mt-0.5 shrink-0 text-brand"} />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
+            <span>Social rules are built in and enabled when your free provider credentials are configured.</span>
+            <Link href="/dashboard/campaigns/new" className="inline-flex items-center gap-1 font-semibold text-brand hover:text-brand-dark">
+              Start a giveaway drop <ArrowRightIcon size={14} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Fiber + CKB */}
       <section id="fiber-ckb" className="scroll-mt-20 border-y border-line bg-surface/60 py-16 sm:py-24">
         <div className="container-page grid gap-10 lg:grid-cols-[1fr_0.92fr] lg:items-center">
@@ -255,13 +359,65 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      {/* Try it live */}
+      <section id="try-it-live" className="scroll-mt-20 py-16 sm:py-20">
+        <div className="container-page">
+          <div className="relative overflow-hidden rounded-[24px] bg-ink px-6 py-10 text-white sm:px-12 sm:py-14">
+            <DistributionMotif className="pointer-events-none absolute -right-10 -bottom-10 hidden w-[360px] text-accent/70 sm:block" />
+            <div className="relative grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1.5 text-[12.5px] font-bold text-ink">
+                  <SparkIcon size={14} />
+                  Try it live · no node or wallet setup
+                </span>
+                <h2 className="mt-4 text-balance text-[30px] leading-[1.12] font-extrabold tracking-[-0.03em] text-white sm:text-[38px]">
+                  Claim real testnet CKB in under a minute.
+                </h2>
+                <p className="mt-3 max-w-[480px] text-[15.5px] leading-relaxed text-white/70">
+                  The hosted demo runs on CKB and Fiber <span className="font-semibold text-white">testnet</span>. Claim
+                  from a pre-funded demo drop, or create your own campaign and pay with the shared demo wallet.
+                </p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link href="/demo" className="btn btn-accent h-12 px-5 text-[15px]">
+                    Open the live demo
+                    <ArrowRightIcon size={17} />
+                  </Link>
+                  <Link
+                    href="/dashboard/campaigns/new"
+                    className="btn h-12 border border-white/20 bg-white/5 px-5 text-[15px] text-white hover:bg-white/10"
+                  >
+                    Create your own drop
+                  </Link>
+                </div>
+                <p className="mt-3 text-[12.5px] text-white/50">
+                  Powered by a real Fiber testnet payment — not real money.
+                </p>
+              </div>
+              <ol className="space-y-3">
+                {trySteps.map((step) => (
+                  <li key={step.n} className="flex gap-3.5 rounded-[16px] border border-white/10 bg-white/[0.06] px-4 py-3.5">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[12px] font-extrabold text-ink">
+                      {step.n}
+                    </span>
+                    <div>
+                      <div className="text-[14.5px] font-bold text-white">{step.title}</div>
+                      <div className="mt-0.5 text-[13px] leading-relaxed text-white/65">{step.body}</div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-16 sm:py-20">
         <div className="container-page">
           <div className="relative overflow-hidden rounded-[24px] bg-ink px-6 py-10 text-white sm:px-12 sm:py-14">
-            <DistributionMotif className="pointer-events-none absolute -right-10 -bottom-10 hidden w-[360px] text-brand/70 sm:block" />
+            <DistributionMotif className="pointer-events-none absolute -right-10 -bottom-10 hidden w-[360px] text-accent/70 sm:block" />
             <div className="relative max-w-[540px]">
-              <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#7fe0b4]">
+              <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-accent">
                 <WalletIcon size={15} />
                 Start on CKB testnet
               </span>

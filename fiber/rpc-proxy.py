@@ -6,8 +6,10 @@ non-loopback binds). Hosts such as Railway expose a single public HTTP port via
 $PORT. This proxy listens on $PORT and:
 
   * answers GET /health with 200 (host health checks / keep-alive warmers);
-  * forwards POST /<FIBER_AUTH_TOKEN> to the local fnn RPC root;
-  * returns 404 for every other path so the RPC is not publicly discoverable.
+  * forwards POST /<FIBER_AUTH_TOKEN> to the local main fnn RPC root;
+  * when FIBER_DEMO_AUTH_TOKEN is set, forwards POST /demo-<token> to the
+    optional demo-wallet fnn RPC (FIBER_DEMO_RPC_URL on 127.0.0.1);
+  * returns 404 for every other path so the RPCs are not publicly discoverable.
 
 If FIBER_AUTH_TOKEN is unset (e.g. Render private networking), POST / is
 forwarded instead. Only the JSON-RPC body is proxied; no secrets are logged.
@@ -26,6 +28,9 @@ LISTEN_PORT = int(os.environ.get("PORT", "8227"))
 UPSTREAM = os.environ.get("FIBER_RPC_INTERNAL_URL", "http://127.0.0.1:18227/")
 TOKEN = os.environ.get("FIBER_AUTH_TOKEN", "").strip()
 AUTH_PATH = f"/{TOKEN}" if TOKEN else "/"
+DEMO_TOKEN = os.environ.get("FIBER_DEMO_AUTH_TOKEN", "").strip()
+DEMO_AUTH_PATH = f"/demo-{DEMO_TOKEN}" if DEMO_TOKEN else ""
+DEMO_UPSTREAM = os.environ.get("FIBER_DEMO_RPC_URL", "http://127.0.0.1:18237/")
 MAX_BODY_BYTES = 2_000_000
 
 
@@ -66,7 +71,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):  # noqa: N802 - stdlib API
         path = self.path.split("?", 1)[0]
-        if not hmac.compare_digest(path, AUTH_PATH):
+        upstream = None
+        if hmac.compare_digest(path, AUTH_PATH):
+            upstream = UPSTREAM
+        elif DEMO_AUTH_PATH and hmac.compare_digest(path, DEMO_AUTH_PATH):
+            upstream = DEMO_UPSTREAM
+        if upstream is None:
             self._send(404, b"not found\n")
             return
         try:
@@ -78,7 +88,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         body = self.rfile.read(length)
         req = urllib.request.Request(
-            UPSTREAM,
+            upstream,
             data=body,
             method="POST",
             headers={"Content-Type": "application/json"},
@@ -106,8 +116,9 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     server = ThreadingHTTPServer(("0.0.0.0", LISTEN_PORT), Handler)
     auth_label = "secret path" if TOKEN else "open root (private network)"
+    demo_label = " + demo secret path" if DEMO_TOKEN else ""
     sys.stderr.write(
-        f"[rpc-proxy] listening on 0.0.0.0:{LISTEN_PORT} -> {UPSTREAM} ({auth_label})\n"
+        f"[rpc-proxy] listening on 0.0.0.0:{LISTEN_PORT} -> {UPSTREAM} ({auth_label}{demo_label})\n"
     )
     sys.stderr.flush()
     server.serve_forever()

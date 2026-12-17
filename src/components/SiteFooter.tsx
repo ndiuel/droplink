@@ -17,6 +17,9 @@ export function SiteFooter() {
             <Link href="/" className="font-medium text-ink-soft hover:text-ink">
               Home
             </Link>
+            <Link href="/demo" className="font-semibold text-accent-dark hover:text-ink">
+              Try it live
+            </Link>
             <Link href="/dashboard" className="font-medium text-ink-soft hover:text-ink">
               Dashboard
             </Link>

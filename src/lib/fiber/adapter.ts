@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { FiberSDK, type CkbInvoice, type PaymentSessionStatus } from "@ckb-ccc/fiber";
-import { EXPECTED_FIBER_CURRENCY, getFiberRpcUrl, getFiberTimeoutMs } from "../config";
+import { EXPECTED_FIBER_CURRENCY, getFiberDemoRpcUrl, getFiberRpcUrl, getFiberTimeoutMs } from "../config";
 
 export type FiberInvoiceView = {
   invoiceAddress: string;
@@ -194,9 +194,26 @@ export function getFiberAdapter(): FiberAdapter {
   return defaultAdapter;
 }
 
+let defaultDemoAdapter: FiberAdapter | undefined;
+
+/** Second testnet node used by the demo wallet ("Try it live") — server-side only. */
+export function getDemoFiberAdapter(): FiberAdapter {
+  if (!defaultDemoAdapter) {
+    const endpoint = getFiberDemoRpcUrl();
+    if (!endpoint) throw new Error("FIBER_DEMO_RPC_URL is not configured");
+    defaultDemoAdapter = new FiberSdkAdapter({ endpoint });
+  }
+  return defaultDemoAdapter;
+}
+
 /** Replace the adapter in tests. Pass undefined to reset to the real SDK adapter. */
 export function setFiberAdapterForTests(adapter: FiberAdapter | undefined): void {
   defaultAdapter = adapter;
+}
+
+/** Replace the demo adapter in tests. Pass undefined to reset to the real SDK adapter. */
+export function setDemoFiberAdapterForTests(adapter: FiberAdapter | undefined): void {
+  defaultDemoAdapter = adapter;
 }
 
 export function getFiberErrorMessage(e: unknown): string {

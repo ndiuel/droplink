@@ -14,6 +14,7 @@ import {
   CheckIcon,
   ClockIcon,
   InfoIcon,
+  SparkIcon,
   SpinnerIcon,
   WalletIcon,
 } from "@/components/icons";
@@ -121,6 +122,7 @@ export function ClaimPanel({
   requirements,
   socialNotice,
   socialError,
+  demoMode = false,
 }: {
   slug: string;
   reward: string;
@@ -129,6 +131,7 @@ export function ClaimPanel({
   requirements: StoredRequirement[];
   socialNotice?: string | null;
   socialError?: string | null;
+  demoMode?: boolean;
 }) {
   const router = useRouter();
   const { sessionAddress, sessionLoading, openDialog } = useWalletAuth();
@@ -142,6 +145,8 @@ export function ClaimPanel({
   const [invoice, setInvoice] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [demoInvoiceBusy, setDemoInvoiceBusy] = useState(false);
+  const [demoInvoiceError, setDemoInvoiceError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [telegramLink, setTelegramLink] = useState<TelegramLink | null>(null);
   const [telegramBusy, setTelegramBusy] = useState(false);
@@ -297,6 +302,25 @@ export function ClaimPanel({
       setActionError(err instanceof ApiError ? err.message : "Could not start Telegram verification.");
     } finally {
       setTelegramBusy(false);
+    }
+  }
+
+  async function generateDemoInvoice() {
+    setDemoInvoiceBusy(true);
+    setDemoInvoiceError(null);
+    try {
+      const res = await apiFetch<{ invoiceAddress: string; paymentHash: string; expiresAtMs: number; amount: string }>(
+        `/api/campaigns/${slug}/demo-invoice`,
+        { method: "POST" },
+      );
+      setInvoice(res.invoiceAddress);
+      setSubmitError(null);
+    } catch (err) {
+      setDemoInvoiceError(
+        err instanceof ApiError ? err.message : "Could not create a demo invoice. Try again or use your own Fiber wallet.",
+      );
+    } finally {
+      setDemoInvoiceBusy(false);
     }
   }
 
@@ -764,6 +788,36 @@ export function ClaimPanel({
               )}
 
               <form onSubmit={submitClaim} className="mt-5" noValidate>
+                {demoMode ? (
+                  <div className="mb-4 rounded-[14px] border border-accent/35 bg-accent-tint px-4 py-3.5" data-testid="demo-claim-box">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                          <SparkIcon size={15} className="text-accent-dark" />
+                          Try it live — no Fiber wallet handy?
+                        </div>
+                        <div className="mt-0.5 text-[12.5px] leading-relaxed text-muted">
+                          Generate a real testnet invoice for {rewardDisplay} from DropLink&apos;s pre-funded demo wallet.
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-accent btn-sm shrink-0"
+                        onClick={() => void generateDemoInvoice()}
+                        disabled={demoInvoiceBusy || submitting}
+                        data-testid="demo-invoice-btn"
+                      >
+                        {demoInvoiceBusy ? <SpinnerIcon size={14} /> : <SparkIcon size={14} />}
+                        {demoInvoiceBusy ? "Creating invoice…" : invoice.trim() ? "New demo invoice" : "Generate demo invoice"}
+                      </button>
+                    </div>
+                    {demoInvoiceError ? (
+                      <div className="mt-2 text-[12.5px] text-danger" data-testid="demo-invoice-error">
+                        {demoInvoiceError}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
                 <label htmlFor="claim-invoice" className="label">
                   Your Fiber invoice for {rewardDisplay}
                 </label>
@@ -781,9 +835,12 @@ export function ClaimPanel({
                   disabled={submitting}
                 />
                 <p className="hint mt-2">
-                  In your Fiber wallet or node, create a new invoice for exactly{" "}
-                  <span className="font-semibold text-ink">{rewardDisplay}</span> on CKB testnet, then paste it here. The invoice
-                  must be unused and not expired, and can only be paid once.
+                  {demoMode
+                    ? `Press “Generate demo invoice” above, or create a new invoice in your own Fiber wallet for exactly ${rewardDisplay} on CKB testnet.`
+                    : `In your Fiber wallet or node, create a new invoice for exactly`}{" "}
+                  {!demoMode ? <span className="font-semibold text-ink">{rewardDisplay}</span> : null}
+                  {!demoMode ? " on CKB testnet, then paste it here." : ""} The invoice must be unused and not expired, and can only be
+                  paid once.
                 </p>
 
                 {submitError ? (

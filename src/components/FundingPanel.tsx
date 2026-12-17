@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/client/api";
 import { formatCkb } from "@/lib/money";
 import { formatDateTime, timeUntil } from "@/lib/format";
-import { CheckIcon, ClockIcon, ShieldIcon, SpinnerIcon } from "@/components/icons";
+import { CheckIcon, ClockIcon, ShieldIcon, SparkIcon, SpinnerIcon } from "@/components/icons";
 import { RequirementList } from "@/components/requirements";
 import { CopyButton, Notice, Pill } from "@/components/ui";
 import type { StoredRequirement } from "@/lib/eligibility/config";
@@ -32,6 +32,7 @@ type StatusResponse = {
   funded: boolean;
   campaignStatus: "AWAITING_FUNDING" | "FUNDED";
   payment: FundingPayment | null;
+  demoPaymentHash?: string | null;
 };
 
 const POLL_MS = 3000;
@@ -44,6 +45,7 @@ export function FundingPanel({
   totalFunding,
   expiresAt,
   requirements,
+  demoMode = false,
 }: {
   campaignId: string;
   title: string;
@@ -52,6 +54,7 @@ export function FundingPanel({
   totalFunding: string;
   expiresAt: string;
   requirements: StoredRequirement[];
+  demoMode?: boolean;
 }) {
   const router = useRouter();
   const [invoice, setInvoice] = useState<FundingPayment | null>(null);
@@ -60,6 +63,8 @@ export function FundingPanel({
   const [funded, setFunded] = useState(false);
   const [checking, setChecking] = useState(false);
   const [pollNote, setPollNote] = useState<string | null>(null);
+  const [demoPaying, setDemoPaying] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const fundedRef = useRef(false);
 
@@ -127,6 +132,28 @@ export function FundingPanel({
     setChecking(true);
     await checkStatus();
     setChecking(false);
+  }
+
+  async function payWithDemoWallet() {
+    setDemoPaying(true);
+    setDemoError(null);
+    setPollNote(null);
+    try {
+      const res = await apiFetch<StatusResponse>(`/api/campaigns/${campaignId}/demo-fund`, { method: "POST" });
+      if (res.payment) setInvoice(res.payment);
+      if (res.funded) {
+        fundedRef.current = true;
+        setFunded(true);
+      } else {
+        setPollNote("Demo wallet payment sent — waiting for DropLink's Fiber node to confirm.");
+      }
+    } catch (e) {
+      setDemoError(
+        e instanceof ApiError ? e.message : "The demo wallet could not pay this invoice. Try again or pay it from your own wallet.",
+      );
+    } finally {
+      setDemoPaying(false);
+    }
   }
 
   if (funded) {
@@ -210,6 +237,44 @@ export function FundingPanel({
                 </span>
               </div>
             </div>
+
+            {demoMode ? (
+              <div className="mt-6 rounded-[14px] border border-accent/35 bg-accent-tint p-4 sm:p-5" data-testid="demo-fund-box">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[14px] font-bold text-ink">
+                      <SparkIcon size={15} className="text-accent-dark" />
+                      Try it live — pay with the demo wallet
+                    </div>
+                    <p className="mt-0.5 max-w-[430px] text-[13px] leading-relaxed text-muted">
+                      Use DropLink&apos;s shared pre-funded CKB testnet wallet to pay this invoice. Real Fiber payment on
+                      testnet; not real money.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-accent btn-sm shrink-0"
+                    onClick={() => void payWithDemoWallet()}
+                    disabled={
+                      demoPaying ||
+                      checking ||
+                      invoice.status === "EXPIRED" ||
+                      invoice.fiberStatus === "Expired" ||
+                      invoice.fiberStatus === "Cancelled"
+                    }
+                    data-testid="demo-fund-btn"
+                  >
+                    {demoPaying ? <SpinnerIcon size={14} /> : <SparkIcon size={14} />}
+                    {demoPaying ? "Paying via demo wallet…" : `Pay ${formatCkb(BigInt(invoice.amount))} with demo wallet`}
+                  </button>
+                </div>
+                {demoError ? (
+                  <div className="mt-2.5" data-testid="demo-fund-error">
+                    <Notice tone="danger">{demoError}</Notice>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
             <div className="mt-6 rounded-[14px] border border-line bg-surface/60 p-4 sm:p-5">
               <h2 className="text-[14.5px] font-bold text-ink">How to complete funding</h2>

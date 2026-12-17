@@ -5,6 +5,7 @@ import { ConnectPanel } from "@/components/ConnectPanel";
 import { FundingPanel } from "@/components/FundingPanel";
 import { getSessionAddress } from "@/lib/auth/session";
 import { requireOwnedCampaign } from "@/lib/campaigns/service";
+import { isDemoModeEnabled } from "@/lib/config";
 import { fromRequirementRows } from "@/lib/eligibility/engine";
 import { prisma } from "@/lib/prisma";
 
@@ -56,6 +57,7 @@ export default async function FundCampaignPage({ params }: { params: Promise<{ i
         maxClaimants={campaign.maxClaimants}
         totalFunding={campaign.totalFunding.toString()}
         expiresAt={campaign.expiresAt.toISOString()}
+        demoMode={isDemoModeEnabled()}
         requirements={fromRequirementRows(
           await prisma.campaignRequirement.findMany({
             where: { campaignId: campaign.id },

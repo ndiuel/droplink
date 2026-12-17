@@ -21,6 +21,12 @@ export function SiteHeader() {
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
             {isLanding ? (
               <>
+                <Link href="/demo" className="text-[14px] font-semibold text-accent-dark transition-colors hover:text-ink">
+                  Try it live
+                </Link>
+                <a href="#use-cases" className="text-[14px] font-medium text-ink-soft transition-colors hover:text-ink">
+                  Use cases
+                </a>
                 <a href="#how-it-works" className="text-[14px] font-medium text-ink-soft transition-colors hover:text-ink">
                   How it works
                 </a>
@@ -53,8 +59,14 @@ export function SiteHeader() {
                 <Link href="/#how-it-works" className="text-[14px] font-medium text-ink-soft transition-colors hover:text-ink">
                   How it works
                 </Link>
+                <Link href="/#use-cases" className="text-[14px] font-medium text-ink-soft transition-colors hover:text-ink">
+                  Use cases
+                </Link>
                 <Link href="/#fiber-ckb" className="text-[14px] font-medium text-ink-soft transition-colors hover:text-ink">
                   Fiber + CKB
+                </Link>
+                <Link href="/demo" className="text-[14px] font-semibold text-accent-dark transition-colors hover:text-ink">
+                  Try it live
                 </Link>
               </>
             )}

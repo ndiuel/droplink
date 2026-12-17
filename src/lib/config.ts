@@ -50,6 +50,16 @@ export function getFiberRpcUrl(): string {
   return process.env.FIBER_RPC_URL ?? "http://127.0.0.1:8227";
 }
 
+/** Optional second testnet node used only by the hosted "Try it live" demo flow. */
+export function getFiberDemoRpcUrl(): string | undefined {
+  const url = process.env.FIBER_DEMO_RPC_URL?.trim();
+  return url || undefined;
+}
+
+export function isDemoModeEnabled(): boolean {
+  return process.env.ENABLE_DEMO_MODE === "true" && Boolean(getFiberDemoRpcUrl());
+}
+
 export function getFiberTimeoutMs(): number {
   return Number(process.env.FIBER_RPC_TIMEOUT_MS ?? 15000);
 }

@@ -10,15 +10,15 @@ export function BrandMark({ size = 34, className }: { size?: number; className?:
       aria-hidden="true"
       className={className}
     >
-      <rect width="36" height="36" rx="10" fill="#0B1B2B" />
+      <rect width="36" height="36" rx="10" fill="#4338CA" />
       <path
         d="M18 11L9.6 22.6M18 11V24.2M18 11L26.4 22.6"
-        stroke="#58D39F"
+        stroke="#FFC2A8"
         strokeWidth="1.7"
         strokeLinecap="round"
-        opacity="0.9"
+        opacity="0.95"
       />
-      <circle cx="18" cy="10.2" r="3.4" fill="#58D39F" />
+      <circle cx="18" cy="10.2" r="3.4" fill="#FFC2A8" />
       <circle cx="9" cy="23.2" r="2.35" fill="#FFFFFF" />
       <circle cx="18" cy="24.6" r="2.35" fill="#FFFFFF" />
       <circle cx="27" cy="23.2" r="2.35" fill="#FFFFFF" />
@@ -54,11 +54,11 @@ export function DistributionMotif({ className }: { className?: string }) {
       <path d="M122 24C156 24 168 60 200 60M110 60C150 60 160 60 200 60M122 96C156 96 168 60 200 60" stroke="currentColor" strokeWidth="1.3" opacity="0.55" />
       <circle cx="24" cy="60" r="8" fill="currentColor" />
       <circle cx="24" cy="60" r="14" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
-      <circle cx="122" cy="24" r="5" fill="#0B1B2B" />
-      <circle cx="110" cy="60" r="6" fill="#0F7A4F" />
-      <circle cx="122" cy="96" r="5" fill="#0B1B2B" />
-      <circle cx="200" cy="60" r="8" fill="#0F7A4F" />
-      <circle cx="200" cy="60" r="14" stroke="#0F7A4F" strokeWidth="1.2" opacity="0.35" />
+      <circle cx="122" cy="24" r="5" fill="#14142B" />
+      <circle cx="110" cy="60" r="6" fill="#FF6B3D" />
+      <circle cx="122" cy="96" r="5" fill="#14142B" />
+      <circle cx="200" cy="60" r="8" fill="#FF6B3D" />
+      <circle cx="200" cy="60" r="14" stroke="#FF6B3D" strokeWidth="1.2" opacity="0.35" />
     </svg>
   );
 }
