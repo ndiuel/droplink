@@ -10,7 +10,7 @@ DropLink is a consumer-facing reward distribution platform built on **Nervos CKB
 
 **Live demo:** **[https://droplink-web.onrender.com](https://droplink-web.onrender.com)** — hosted on Render + Railway free tiers (no laptop dependency; deployment details in [`docs/HOSTING.md`](docs/HOSTING.md)).
 
-**Demo video:** [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) (2m 35s, narrated, recorded against the **hosted app** at `https://droplink-web.onrender.com` with real CKB/Fiber testnet payments; script in `scripts/record-demo.mjs`, narration in `docs/demo/narration.json`).
+**Demo video:** [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) (2m 40s, narrated, recorded against the **hosted app** at `https://droplink-web.onrender.com` with real CKB/Fiber testnet payments; script in `scripts/record-demo.mjs`, narration in `docs/demo/narration.json`).
 
 More screenshots (campaign detail and requirements, funding, claim checklist on desktop/mobile, dashboard, transactions) are in [`docs/screenshots/`](docs/screenshots).
 
@@ -340,7 +340,7 @@ DropLink is a standard Next.js app plus PostgreSQL plus a server-side Fiber node
 - **Database:** isolated `droplink` schema inside the workspace's existing Render PostgreSQL (`coinleague-db`) via `DATABASE_URL=…?schema=droplink`. Prisma migrations create and own only the `droplink` schema; CoinLeague's `public` tables are untouched. (Render allows one active free PostgreSQL per workspace, so the shared instance avoids a paid DB; the free DB expires 2027-01-13.)
 - **Fiber node:** Railway Free project `droplink` (service `fiber`, volume `fiber-volume` mounted at `/data`, 0.5 GB) running `fnn` v0.10.1 with a **ChannelReady** 500 CKB channel to the public `bottle` relay. `fiber/Dockerfile` builds the node; `fiber/rpc-proxy.py` serves `/health` and the JSON-RPC endpoint at a secret path, and the container curls `https://droplink-web.onrender.com/api/live` every 45s so both free services stay awake. No dependency on any local machine.
 - **Hosted demo mode:** CKB + Fiber **testnet** with the test-wallet sign-in intentionally enabled so reviewers and the recorded demo can replay the same flow using disposable testnet keys. It is labeled TESTNET ONLY in the UI and must be disabled for mainnet/production.
-- **Verified:** `GET https://droplink-web.onrender.com/api/health` → `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}`; the full creator → fund → share → claim → ledger journey was recorded live against the hosted URL on 2026-12-17 (`docs/demo/droplink-demo.mp4`, 2m 35s).
+- **Verified:** `GET https://droplink-web.onrender.com/api/health` → `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}`; the full creator → fund → share → claim → ledger journey was recorded live against the hosted URL on 2026-12-17 (`docs/demo/droplink-demo.mp4`, 2m 40s).
 
 Architecture of the hosted demo:
 
@@ -398,5 +398,5 @@ The Railway container's 45s keep-alive ping hits Render `/api/live` (outbound tr
 - [`docs/RENDER_DEPLOY.md`](docs/RENDER_DEPLOY.md) — optional all-Render Blueprint deployment guide (web + PostgreSQL + private Fiber node container, requires a paid plan/payment method)
 - [`docs/SUBMISSION.md`](docs/SUBMISSION.md) — hackathon submission package (summary, market, team, video script, technical breakdown, roadmap, GTM, AI allowance)
 - [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) — recorded test runs, hosted deployment verification, and hosted demo video details
-- [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) — narrated demo video recorded against the hosted app (2m 35s) + `docs/demo/narration.json`, `timeline.json`, `audio/`
+- [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) — narrated demo video recorded against the hosted app (2m 40s) + `docs/demo/narration.json`, `timeline.json`, `audio/`
 - [`docs/screenshots/`](docs/screenshots) — product screenshots captured against the hosted app (desktop + mobile)

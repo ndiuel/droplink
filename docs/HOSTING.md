@@ -123,7 +123,7 @@ node -e "const fs=require('fs');const t=fs.readFileSync('C:/Users/USER/.config/o
 # [ { state_name: 'ChannelReady' } ]
 ```
 
-On **2026-12-17** the complete creator → funding invoice → Node B payment → campaign funded → public share link → claimant sign-in → cWBTC + allowlist eligibility → claimant invoice → Fiber payout → creator ledger journey was executed **against the hosted URL** by `scripts/record-demo.mjs` with `DEMO_BASE_URL=https://droplink-web.onrender.com`. The resulting narrated video is `docs/demo/droplink-demo.mp4` (154.6 s) and all screenshots in `docs/screenshots/` were recaptured against the hosted app. See [`TEST_RESULTS.md`](TEST_RESULTS.md).
+On **2026-12-17** the complete creator → funding invoice → Node B payment → campaign funded → public share link → claimant sign-in → cWBTC + allowlist eligibility → claimant invoice → Fiber payout → creator ledger journey was executed **against the hosted URL** by `scripts/record-demo.mjs` with `DEMO_BASE_URL=https://droplink-web.onrender.com`. The resulting narrated video is `docs/demo/droplink-demo.mp4` (159.6 s) and all screenshots in `docs/screenshots/` were recaptured against the hosted app. See [`TEST_RESULTS.md`](TEST_RESULTS.md).
 
 ---
 

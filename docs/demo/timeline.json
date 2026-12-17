@@ -1,64 +1,64 @@
 [
   {
     "id": "s0-landing",
-    "startMs": 4534,
-    "startEpochMs": 1797535355142,
+    "startMs": 6505,
+    "startEpochMs": 1797535866564,
     "durationMs": 15277,
     "caption": "— Live at droplink-web.onrender.com · Create. Fund. Share. Distribute.",
     "audio": "audio\\s0-landing.wav"
   },
   {
     "id": "s1-signin",
-    "startMs": 22891,
-    "startEpochMs": 1797535373499,
+    "startMs": 24968,
+    "startEpochMs": 1797535885027,
     "durationMs": 10713,
     "caption": "1 · Sign in with a CKB wallet",
     "audio": "audio\\s1-signin.wav"
   },
   {
     "id": "s2-create",
-    "startMs": 34513,
-    "startEpochMs": 1797535385121,
+    "startMs": 36600,
+    "startEpochMs": 1797535896659,
     "durationMs": 17191,
     "caption": "2 · Build a campaign with multiple eligibility rules",
     "audio": "audio\\s2-create.wav"
   },
   {
     "id": "s3-fund",
-    "startMs": 54997,
-    "startEpochMs": 1797535405605,
+    "startMs": 58954,
+    "startEpochMs": 1797535919013,
     "durationMs": 12637,
     "caption": "3 · Fund the pool with one Fiber payment",
     "audio": "audio\\s3-fund.wav"
   },
   {
     "id": "s4-detail",
-    "startMs": 69343,
-    "startEpochMs": 1797535419951,
+    "startMs": 73530,
+    "startEpochMs": 1797535933589,
     "durationMs": 9403,
     "caption": "4 · Share one link and track everything",
     "audio": "audio\\s4-detail.wav"
   },
   {
     "id": "s5-claim",
-    "startMs": 87145,
-    "startEpochMs": 1797535437753,
+    "startMs": 92022,
+    "startEpochMs": 1797535952081,
     "durationMs": 23195,
     "caption": "5 · A claimant checks eligibility and gets paid through Fiber",
     "audio": "audio\\s5-claim.wav"
   },
   {
     "id": "s6-dashboard",
-    "startMs": 122167,
-    "startEpochMs": 1797535472775,
+    "startMs": 126944,
+    "startEpochMs": 1797535987003,
     "durationMs": 13432,
     "caption": "6 · The ledger updates with the Fiber payment reference",
     "audio": "audio\\s6-dashboard.wav"
   },
   {
     "id": "s7-outro",
-    "startMs": 139282,
-    "startEpochMs": 1797535489890,
+    "startMs": 144252,
+    "startEpochMs": 1797536004311,
     "durationMs": 14102,
     "caption": "— Live at droplink-web.onrender.com",
     "audio": "audio\\s7-outro.wav"
