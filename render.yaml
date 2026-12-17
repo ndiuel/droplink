@@ -19,15 +19,19 @@
 #     500 CKB channel to the public "bottle" relay automatically.
 #   - Social providers are optional; add their env vars from docs/SOCIAL_SETUP.md
 #     in the Render dashboard after deployment.
-#   - Plans below use "free" where possible; Render's instance types/pricing can
-#     change. Adjust plans in this file or in the dashboard if Render rejects one.
-#     A private service with a disk may require a paid plan (starter).
+#   - Paid compute plans are used so the hosted demo stays always-on and the
+#     Fiber node can keep a persistent disk (0.5c-512mb web + private service,
+#     Basic-256mb Postgres because the workspace already has a free database).
+#     A payment method must be on file in the Render workspace.
+#   - The hosted demo runs on CKB + Fiber TESTNET with the test-wallet sign-in
+#     enabled so judges and the demo video can replay the full flow with a
+#     disposable testnet key.
 
 services:
   - type: web
     name: droplink-web
     runtime: node
-    plan: free
+    plan: 0.5c-512mb
     region: oregon
     healthCheckPath: /api/live
     buildCommand: npm ci && npm run build
@@ -58,9 +62,9 @@ services:
       - key: FIBER_PAYMENT_RECONCILE_GRACE_MS
         value: "60000"
       - key: ENABLE_TEST_WALLET
-        value: "false"
+        value: "true"
       - key: NEXT_PUBLIC_ENABLE_TEST_WALLET
-        value: "false"
+        value: "true"
       # Optional social eligibility providers (see docs/SOCIAL_SETUP.md):
       # - key: DISCORD_CLIENT_ID
       #   sync: false
@@ -78,7 +82,7 @@ services:
   - type: pserv
     name: droplink-fiber
     runtime: docker
-    plan: starter
+    plan: 0.5c-512mb
     region: oregon
     dockerfilePath: ./fiber/Dockerfile
     dockerContext: ./fiber
@@ -110,5 +114,7 @@ databases:
   - name: droplink-db
     databaseName: droplink
     user: droplink
-    plan: free
+    # Render allows one active free database per workspace; Basic-256mb is the
+    # cheapest paid plan when another free database already exists.
+    plan: basic_256mb
     region: oregon
