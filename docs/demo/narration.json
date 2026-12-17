@@ -1,0 +1,42 @@
+[
+  {
+    "id": "s0-landing",
+    "caption": "DropLink — Create. Fund. Share. Distribute.",
+    "text": "DropLink turns a CKB reward pool into one shareable link. Create, fund, share, and distribute. Fiber Network powers every payout, while CKB verifies eligibility."
+  },
+  {
+    "id": "s1-signin",
+    "caption": "1 · Sign in with a CKB wallet",
+    "text": "Creators sign in with a CKB wallet. DropLink asks for a free signature, verifies it with CCC, and never sees a private key. Here we use the local test wallet."
+  },
+  {
+    "id": "s2-create",
+    "caption": "2 · Build a campaign with multiple eligibility rules",
+    "text": "Set the reward, the number of claimants, and the expiry. Total funding is calculated automatically. Eligibility can combine any CKB token, NFTs, allowlists, and social checks. For this demo we require at least one cWBTC and an allowlisted wallet."
+  },
+  {
+    "id": "s3-fund",
+    "caption": "3 · Fund the pool with one Fiber payment",
+    "text": "DropLink generates a single-use Fiber invoice for the exact pool amount. The invoice is paid from a Fiber wallet, and DropLink keeps checking with its node. It only activates the campaign after the node confirms the payment."
+  },
+  {
+    "id": "s4-detail",
+    "caption": "4 · Share one link and track everything",
+    "text": "The campaign is live. The creator gets one shareable link, a live view of remaining slots and pool balance, and a complete payment ledger with Fiber references."
+  },
+  {
+    "id": "s5-claim",
+    "caption": "5 · A claimant checks eligibility and gets paid through Fiber",
+    "text": "A second user opens the link and signs in. DropLink checks each requirement on chain and verifies the allowlist. They submit their own Fiber invoice for the exact reward. DropLink validates it, reserves a slot atomically, and sends the payment through Fiber. While it is in flight, the claim stays pending and DropLink reconciles with the node. Success is shown only after Fiber confirms it."
+  },
+  {
+    "id": "s6-dashboard",
+    "caption": "6 · The ledger updates with the Fiber payment reference",
+    "text": "Back on the creator dashboard, the claim is recorded with its Fiber payment reference, and the remaining pool updates immediately. Duplicate claims, over-subscription, expired invoices, and wrong amounts are rejected by the server."
+  },
+  {
+    "id": "s7-outro",
+    "caption": "DropLink — Create. Fund. Share. Distribute.",
+    "text": "Fiber powers the payouts. CKB verifies eligibility. And DropLink manages campaign funds transparently, clearly disclosed in the product. Create your first drop at DropLink."
+  }
+]

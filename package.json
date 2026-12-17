@@ -1,0 +1,50 @@
+{
+  "name": "droplink",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DropLink — Create. Fund. Share. Distribute. Programmable CKB rewards powered by Fiber Network.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "fiber:live-test": "tsx --env-file=.env scripts/live-fiber-test.ts",
+    "fiber:reconcile": "tsx --env-file=.env scripts/reconcile.ts"
+  },
+  "dependencies": {
+    "@ckb-ccc/connector-react": "2.3.2",
+    "@ckb-ccc/core": "0.0.0-canary-20260505020844",
+    "@ckb-ccc/fiber": "0.0.0-canary-20260505020844",
+    "@ckb-ccc/spore": "^1.6.18",
+    "@prisma/client": "6.19.3",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.20.0",
+    "eslint-config-next": "16.5.2",
+    "prisma": "6.19.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

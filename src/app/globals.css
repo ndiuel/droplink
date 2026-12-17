@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-ink: #0b1b2b;
+  --color-ink-soft: #2f4255;
+  --color-muted: #5f6f80;
+  --color-faint: #8b98a6;
+  --color-line: #e4e9e6;
+  --color-line-strong: #cfd8d3;
+  --color-surface: #f6f8f7;
+  --color-surface-2: #eef2f0;
+  --color-brand: #0f7a4f;
+  --color-brand-dark: #0b5e3d;
+  --color-brand-soft: #e8f4ee;
+  --color-brand-tint: #f2f9f5;
+  --color-warning: #a85a06;
+  --color-warning-soft: #fdf3e3;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-info: #1f4fb8;
+  --color-info-soft: #edf2fd;
+
+  --radius-card: 18px;
+  --radius-control: 11px;
+
+  --shadow-soft: 0 1px 2px rgba(11, 27, 43, 0.04), 0 10px 30px -18px rgba(11, 27, 43, 0.22);
+  --shadow-pop: 0 2px 4px rgba(11, 27, 43, 0.05), 0 18px 44px -20px rgba(11, 27, 43, 0.28);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: #ffffff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: #cfe9dc;
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1120px] px-5 sm:px-7 lg:px-8;
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-white;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .card-flat {
+    @apply rounded-card border border-line bg-white;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[13px] font-semibold text-brand;
+  }
+
+  .label {
+    @apply mb-2 block text-[14px] font-semibold text-ink;
+  }
+
+  .hint {
+    @apply text-[13px] leading-relaxed text-muted;
+  }
+
+  .field-input {
+    @apply h-12 w-full rounded-control border border-line-strong bg-white px-3.5 text-[15px] text-ink placeholder:text-faint transition-colors;
+  }
+
+  .field-input:hover {
+    border-color: #b9c6bf;
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgba(15, 122, 79, 0.14);
+  }
+
+  .field-input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+
+  .field-textarea {
+    @apply w-full rounded-control border border-line-strong bg-white px-3.5 py-3 text-[15px] leading-relaxed text-ink placeholder:text-faint transition-colors;
+  }
+
+  .field-textarea:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgba(15, 122, 79, 0.14);
+  }
+
+  .btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-control px-4.5 text-[14px] font-semibold transition-all select-none;
+    white-space: nowrap;
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-white;
+    box-shadow: 0 1px 2px rgba(11, 94, 61, 0.25);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-dark);
+  }
+
+  .btn-dark {
+    @apply bg-ink text-white;
+  }
+
+  .btn-dark:hover:not(:disabled) {
+    background: #14293d;
+  }
+
+  .btn-secondary {
+    @apply border border-line-strong bg-white text-ink;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-surface);
+    border-color: #b9c6bf;
+  }
+
+  .btn-ghost {
+    @apply text-ink-soft;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-surface);
+  }
+
+  .btn-sm {
+    @apply h-9 rounded-[9px] px-3 text-[13px];
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-variant-ligatures: none;
+  }
+
+  .link {
+    @apply font-semibold text-brand underline decoration-brand/30 underline-offset-4 transition-colors;
+  }
+
+  .link:hover {
+    color: var(--color-brand-dark);
+    text-decoration-color: var(--color-brand);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+/* Subtle scrollbar for long invoice / hash boxes */
+.scroll-thin::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #d5ddd8;
+  border-radius: 999px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "s0-landing",
+    "startMs": 1445,
+    "startEpochMs": 1797524260632,
+    "durationMs": 12478,
+    "caption": "DropLink — Create. Fund. Share. Distribute.",
+    "audio": "audio\\s0-landing.wav"
+  },
+  {
+    "id": "s1-signin",
+    "startMs": 15611,
+    "startEpochMs": 1797524274798,
+    "durationMs": 10713,
+    "caption": "1 · Sign in with a CKB wallet",
+    "audio": "audio\\s1-signin.wav"
+  },
+  {
+    "id": "s2-create",
+    "startMs": 27240,
+    "startEpochMs": 1797524286427,
+    "durationMs": 17191,
+    "caption": "2 · Build a campaign with multiple eligibility rules",
+    "audio": "audio\\s2-create.wav"
+  },
+  {
+    "id": "s3-fund",
+    "startMs": 46206,
+    "startEpochMs": 1797524305393,
+    "durationMs": 12637,
+    "caption": "3 · Fund the pool with one Fiber payment",
+    "audio": "audio\\s3-fund.wav"
+  },
+  {
+    "id": "s4-detail",
+    "startMs": 62263,
+    "startEpochMs": 1797524321450,
+    "durationMs": 9403,
+    "caption": "4 · Share one link and track everything",
+    "audio": "audio\\s4-detail.wav"
+  },
+  {
+    "id": "s5-claim",
+    "startMs": 76860,
+    "startEpochMs": 1797524336047,
+    "durationMs": 23195,
+    "caption": "5 · A claimant checks eligibility and gets paid through Fiber",
+    "audio": "audio\\s5-claim.wav"
+  },
+  {
+    "id": "s6-dashboard",
+    "startMs": 108088,
+    "startEpochMs": 1797524367275,
+    "durationMs": 13432,
+    "caption": "6 · The ledger updates with the Fiber payment reference",
+    "audio": "audio\\s6-dashboard.wav"
+  },
+  {
+    "id": "s7-outro",
+    "startMs": 123118,
+    "startEpochMs": 1797524382305,
+    "durationMs": 12442,
+    "caption": "DropLink — Create. Fund. Share. Distribute.",
+    "audio": "audio\\s7-outro.wav"
+  }
+]

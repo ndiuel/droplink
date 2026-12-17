@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CampaignStatus {
+  AWAITING_FUNDING
+  FUNDED
+}
+
+enum PaymentType {
+  FUNDING_IN
+  REWARD_OUT
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  EXPIRED
+}
+
+enum ClaimStatus {
+  RESERVED
+  PAYMENT_PENDING
+  COMPLETED
+  FAILED
+}
+
+enum RequirementType {
+  UDT_HOLD
+  NFT_HOLD
+  SPORE_HOLD
+  ALLOWLIST
+  DISCORD_MEMBER
+  TELEGRAM_MEMBER
+  X_FOLLOW
+  X_ACCOUNT
+}
+
+enum SocialProvider {
+  DISCORD
+  TELEGRAM
+  X
+}
+
+model AuthNonce {
+  id        String   @id @default(cuid())
+  address   String
+  nonce     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([address])
+}
+
+model Campaign {
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  creatorAddress    String
+  title             String
+  description       String
+  /// Reward per claimant in shannons (1 CKB = 100,000,000 shannons)
+  rewardPerClaimant BigInt
+  maxClaimants      Int
+  /// rewardPerClaimant * maxClaimants, in shannons
+  totalFunding      BigInt
+  expiresAt         DateTime
+  /// AWAITING_FUNDING -> FUNDED once the Fiber funding invoice is paid
+  status            CampaignStatus @default(AWAITING_FUNDING)
+  fundedAt          DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  claims       Claim[]
+  payments     Payment[]
+  requirements CampaignRequirement[]
+  allowlist    CampaignAllowlistEntry[]
+
+  @@index([creatorAddress])
+  @@index([creatorAddress, createdAt])
+}
+
+model CampaignRequirement {
+  id         String          @id @default(cuid())
+  campaignId String
+  campaign   Campaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  type       RequirementType
+  /// Requirement-specific configuration (validated server-side; see src/lib/eligibility/config.ts)
+  config     Json
+  createdAt  DateTime        @default(now())
+
+  @@unique([campaignId, type])
+  @@index([campaignId])
+}
+
+model CampaignAllowlistEntry {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  /// CKB lock script hash of the allowlisted address (raw addresses are not stored)
+  addressHash String
+  createdAt   DateTime @default(now())
+
+  @@unique([campaignId, addressHash])
+  @@index([campaignId])
+}
+
+model Claim {
+  id              String      @id @default(cuid())
+  campaignId      String
+  campaign        Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  /// CKB address of the authenticated claimant (prevents double claims per campaign)
+  claimantAddress String
+  /// Fiber invoice supplied by the claimant for this exact claim
+  invoiceAddress  String
+  /// Fiber payment hash of the claimant's invoice (one invoice can only ever be used once)
+  paymentHash     String      @unique
+  /// Reward amount in shannons
+  amount          BigInt
+  status          ClaimStatus @default(RESERVED)
+  failureReason   String?
+  completedAt     DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  payment Payment?
+
+  @@index([campaignId, status])
+  @@index([claimantAddress])
+  @@index([createdAt])
+}
+
+model Payment {
+  id                  String        @id @default(cuid())
+  type                PaymentType
+  status              PaymentStatus @default(PENDING)
+  /// Amount in shannons
+  amount              BigInt
+  asset               String        @default("CKB")
+  campaignId          String
+  campaign            Campaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  claimId             String?       @unique
+  claim               Claim?        @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  /// Fiber payment hash (invoice payment hash for FUNDING_IN, payment session hash for REWARD_OUT)
+  paymentHash         String        @unique
+  invoiceAddress      String
+  /// Creator address for FUNDING_IN, claimant address for REWARD_OUT
+  counterpartyAddress String?
+  /// Stable idempotency key (e.g. "funding:<campaignId>:<n>" or "reward:<claimId>")
+  idempotencyKey      String        @unique
+  /// Raw status reported by the Fiber node (Success, Failed, Created, Inflight, Paid, Expired, ...)
+  fiberStatus         String?
+  error               String?
+  /// Routing fee reported by Fiber (shannons) for outgoing payments
+  fee                 BigInt?
+  /// Expiry of the funding invoice (FUNDING_IN only)
+  expiresAt           DateTime?
+  completedAt         DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([campaignId, type])
+  @@index([campaignId, status])
+  @@index([status])
+}
+
+/// A linked social account. One provider account maps to exactly one wallet and
+/// one wallet has at most one account per provider.
+model SocialAccount {
+  id              String         @id @default(cuid())
+  provider        SocialProvider
+  providerUserId  String
+  handle          String?
+  displayName     String?
+  walletAddress   String
+  /// AES-256-GCM encrypted OAuth access token (never sent to the browser)
+  accessTokenEnc  String?
+  /// AES-256-GCM encrypted OAuth refresh token
+  refreshTokenEnc String?
+  tokenExpiresAt  DateTime?
+  scopes          String?
+  connectedAt     DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@unique([provider, providerUserId])
+  @@unique([walletAddress, provider])
+  @@index([walletAddress])
+}
+
+/// One-time state/token for social account linking. Used for OAuth2 (Discord, X)
+/// and for Telegram bot deep-link verification.
+model SocialLinkToken {
+  id           String         @id @default(cuid())
+  token        String         @unique
+  provider     SocialProvider
+  walletAddress String
+  redirectTo   String?
+  /// PKCE code_verifier (X OAuth2)
+  codeVerifier String?
+  expiresAt    DateTime
+  consumedAt   DateTime?
+  createdAt    DateTime       @default(now())
+
+  @@index([walletAddress])
+  @@index([expiresAt])
+}
+
+/// Long-polling cursor for the Telegram bot.
+model TelegramBotState {
+  id           String   @id @default("singleton")
+  updateOffset BigInt   @default(0)
+  updatedAt    DateTime @updatedAt
+}
+
+/// Chats/groups/channels where the DropLink Telegram bot has been added (for the creator picker).
+model TelegramChat {
+  id        String   @id @default(cuid())
+  chatId    String   @unique
+  title     String?
+  chatType  String?
+  botIsAdmin Boolean @default(false)
+  updatedAt DateTime @updatedAt
+}

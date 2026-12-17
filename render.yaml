@@ -1,0 +1,114 @@
+# Render Blueprint for DropLink
+#
+# Creates:
+#   - droplink-web    : Next.js web app (Node) + automatic Prisma migrations on start
+#   - droplink-fiber  : Private Docker service running a Fiber testnet node (fnn v0.10.1)
+#   - droplink-db     : Render PostgreSQL database
+#
+# How to deploy: push this repository to GitHub/GitLab, then in Render choose
+# "New +" -> "Blueprint" -> select the repo. Render will ask for the secrets
+# marked `sync: false` below (FIBER_SECRET_KEY_PASSWORD, optionally APP_URL).
+# Full walkthrough: docs/RENDER_DEPLOY.md
+#
+# Notes:
+#   - All services are placed in the same region so the web app can reach the
+#     Fiber node over Render's private network (http://droplink-fiber:8227).
+#   - The Fiber node's RPC is never exposed publicly. After the first deploy,
+#     copy the node's testnet address from the droplink-fiber logs, fund it at
+#     https://faucet.nervos.org (>= 505 CKB), and the container will open a
+#     500 CKB channel to the public "bottle" relay automatically.
+#   - Social providers are optional; add their env vars from docs/SOCIAL_SETUP.md
+#     in the Render dashboard after deployment.
+#   - Plans below use "free" where possible; Render's instance types/pricing can
+#     change. Adjust plans in this file or in the dashboard if Render rejects one.
+#     A private service with a disk may require a paid plan (starter).
+
+services:
+  - type: web
+    name: droplink-web
+    runtime: node
+    plan: free
+    region: oregon
+    healthCheckPath: /api/live
+    buildCommand: npm ci && npm run build
+    startCommand: npx prisma migrate deploy && npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: droplink-db
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      # Optional: set when using a custom domain or when Render's automatic
+      # RENDER_EXTERNAL_URL is not desired. Leave unset to use RENDER_EXTERNAL_URL.
+      - key: APP_URL
+        sync: false
+      - key: CKB_RPC_URL
+        value: https://testnet.ckbapp.dev/
+      - key: NEXT_PUBLIC_CKB_RPC_URL
+        value: https://testnet.ckbapp.dev/
+      - key: FIBER_RPC_URL
+        value: http://droplink-fiber:8227
+      - key: FIBER_RPC_TIMEOUT_MS
+        value: "15000"
+      - key: FIBER_PAYMENT_POLL_TIMEOUT_MS
+        value: "20000"
+      - key: FIBER_PAYMENT_RECONCILE_GRACE_MS
+        value: "60000"
+      - key: ENABLE_TEST_WALLET
+        value: "false"
+      - key: NEXT_PUBLIC_ENABLE_TEST_WALLET
+        value: "false"
+      # Optional social eligibility providers (see docs/SOCIAL_SETUP.md):
+      # - key: DISCORD_CLIENT_ID
+      #   sync: false
+      # - key: DISCORD_CLIENT_SECRET
+      #   sync: false
+      # - key: TELEGRAM_BOT_TOKEN
+      #   sync: false
+      # - key: X_CLIENT_ID
+      #   sync: false
+      # - key: X_CLIENT_SECRET
+      #   sync: false
+      # - key: X_ENABLE_FOLLOW_CHECK
+      #   value: "false"
+
+  - type: pserv
+    name: droplink-fiber
+    runtime: docker
+    plan: starter
+    region: oregon
+    dockerfilePath: ./fiber/Dockerfile
+    dockerContext: ./fiber
+    envVars:
+      # Render's private network reaches this service at http://droplink-fiber:$PORT.
+      # Inside the container fnn's RPC stays on loopback (it refuses unauthenticated
+      # non-loopback binds) and socat bridges $PORT -> 127.0.0.1:18227. The port is
+      # never exposed publicly.
+      - key: PORT
+        value: "8227"
+      # Strong password that encrypts /data/ckb/key on first start. SAVE IT:
+      # the node key cannot be recovered without it.
+      - key: FIBER_SECRET_KEY_PASSWORD
+        sync: false
+      # Opens a 500 CKB public channel to the "bottle" testnet relay once the
+      # node wallet has been funded from the faucet.
+      - key: FIBER_AUTO_OPEN_CHANNEL
+        value: "true"
+      - key: FIBER_RELAY_PUBKEY
+        value: "02b6d4e3ab86a2ca2fad6fae0ecb2e1e559e0b911939872a90abdda6d20302be71"
+      - key: FIBER_RELAY_ADDRESS
+        value: "/dns4/bottle.fiber.channel/tcp/8119/p2p/QmXen3eUHhywmutEzydCsW4hXBoeVmdET2FJvMX69XJ1Eo"
+    disk:
+      name: fiber-data
+      mountPath: /data
+      sizeGB: 1
+
+databases:
+  - name: droplink-db
+    databaseName: droplink
+    user: droplink
+    plan: free
+    region: oregon
