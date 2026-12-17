@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { DistributionMotif } from "@/components/Brand";
+import { getAppUrl } from "@/lib/config";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -36,7 +38,15 @@ const rules = [
   "Uncertain payments are reconciled with the Fiber node, never blindly resent",
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const requestHeaders = await headers();
+  const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || requestHeaders.get("host")?.trim();
+  const forwardedProto = requestHeaders.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const proto = forwardedProto || (host?.startsWith("localhost") || host?.startsWith("127.0.0.1") ? "http" : "https");
+  const baseUrl = (host ? `${proto}://${host}` : getAppUrl()).replace(/\/$/, "");
+  const sampleClaimUrl = `${baseUrl}/c/early-drop`;
+
   return (
     <>
       {/* Hero */}
@@ -141,7 +151,7 @@ export default function LandingPage() {
 
               <div className="mt-4 flex items-center justify-between gap-3 rounded-[12px] bg-ink px-4 py-3 text-white">
                 <span className="text-[13px] font-medium text-white/75">Sample claim link</span>
-                <span className="mono truncate text-[12.5px] text-white/90">droplink.app/c/early-drop</span>
+                <span className="mono truncate text-[12.5px] text-white/90">{sampleClaimUrl}</span>
               </div>
               <p className="mt-3 text-center text-[12px] text-faint">Illustrative preview — not a live campaign</p>
             </div>
