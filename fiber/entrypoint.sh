@@ -99,12 +99,32 @@ if [ "${FIBER_AUTO_OPEN_CHANNEL:-true}" = "true" ]; then
   open_channel_when_funded &
 fi
 
-# Private-network bridge: Render port $PORT -> loopback fnn RPC.
-if command -v socat >/dev/null 2>&1; then
+# Keep outbound traffic flowing so free/serverless hosts (e.g. Railway Free,
+# which sleeps services after ~5-10 min without outbound traffic) keep the
+# Fiber node awake and connected. Harmless on always-on hosts.
+if [ -n "${FIBER_KEEPALIVE_URL:-}" ]; then
+  (
+    while true; do
+      sleep 45
+      curl -fsS -m 10 -o /dev/null "$FIBER_KEEPALIVE_URL" 2>/dev/null || true
+    done
+  ) &
+  echo "[fiber] Outbound keep-alive enabled (${FIBER_KEEPALIVE_URL} every 45s)."
+fi
+
+# Public HTTP entrypoint: authenticated RPC proxy on $PORT. Falls back to a raw
+# socat TCP bridge only if python3/proxy is unavailable.
+if [ -f /opt/fiber/rpc-proxy.py ] && command -v python3 >/dev/null 2>&1; then
+  PORT="$RPC_PUBLIC_PORT" \
+  FIBER_AUTH_TOKEN="${FIBER_AUTH_TOKEN:-}" \
+  FIBER_RPC_INTERNAL_URL="http://127.0.0.1:${RPC_INTERNAL_PORT}/" \
+  python3 /opt/fiber/rpc-proxy.py &
+  echo "[fiber] Serving HTTP RPC proxy on port ${RPC_PUBLIC_PORT} -> 127.0.0.1:${RPC_INTERNAL_PORT}."
+elif command -v socat >/dev/null 2>&1; then
   socat "TCP-LISTEN:${RPC_PUBLIC_PORT},fork,reuseaddr" "TCP:127.0.0.1:${RPC_INTERNAL_PORT}" >/dev/null 2>&1 &
   echo "[fiber] Bridging private port ${RPC_PUBLIC_PORT} -> 127.0.0.1:${RPC_INTERNAL_PORT} (fnn RPC)."
 else
-  echo "[fiber] WARN: socat not found; the RPC will only be reachable from inside this container." >&2
+  echo "[fiber] WARN: no RPC bridge available; the RPC is only reachable inside this container." >&2
 fi
 
 cd "$DATA_DIR"

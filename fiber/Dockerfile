@@ -1,13 +1,15 @@
-# DropLink Fiber testnet node (fnn v0.10.1) container for Render private services.
-# The node's JSON-RPC is bound to 0.0.0.0:$PORT inside the private network only
-# (Render private services are not exposed to the public internet).
+# DropLink Fiber testnet node (fnn v0.10.1) container.
+# fnn's JSON-RPC stays on loopback (18227) because fnn refuses unauthenticated
+# non-loopback binds; rpc-proxy.py serves /health and the secret-path JSON-RPC
+# endpoint on $PORT (used by Render private networking or Railway's public
+# HTTPS domain). P2P listens on 8228 (outbound connections to the relay).
 FROM debian:bookworm-slim
 
 ARG FNN_VERSION=0.10.1
 ARG CKB_CLI_VERSION=1.12.0
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates curl openssl libssl3 socat \
+  && apt-get install -y --no-install-recommends ca-certificates curl openssl libssl3 socat python3 \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/fiber
@@ -36,6 +38,7 @@ RUN set -eux; \
   fnn --version; fnn-cli --version; ckb-cli --version | head -1
 
 COPY entrypoint.sh /usr/local/bin/fiber-entrypoint.sh
+COPY rpc-proxy.py /opt/fiber/rpc-proxy.py
 RUN chmod +x /usr/local/bin/fiber-entrypoint.sh
 
 ENV FNN_VERSION=${FNN_VERSION}
