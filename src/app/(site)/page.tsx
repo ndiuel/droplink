@@ -103,7 +103,7 @@ export default async function LandingPage() {
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-[0.55]"
           style={{
-            backgroundImage: "radial-gradient(#d6d9f2 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(#dcdcd3 1px, transparent 1px)",
             backgroundSize: "22px 22px",
             maskImage: "linear-gradient(to bottom, black, transparent)",
             WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
@@ -119,7 +119,7 @@ export default async function LandingPage() {
             <h1 className="mt-5 text-balance text-[40px] leading-[1.04] font-extrabold tracking-[-0.035em] sm:text-[52px] lg:text-[58px]">
               Create. Fund.
               <br />
-              Share. <span className="text-brand">Distribute.</span>
+              Share. <span className="rounded-[10px] bg-accent px-2 py-0.5 text-ink box-decoration-clone">Distribute.</span>
             </h1>
             <p className="mt-5 max-w-[510px] text-pretty text-[17px] leading-relaxed text-ink-soft">
               DropLink turns a CKB reward pool into one shareable link for social giveaways, token-holder perks and
@@ -150,7 +150,7 @@ export default async function LandingPage() {
 
           {/* Compact example campaign */}
           <div className="relative mx-auto w-full max-w-[460px] lg:mx-0 lg:justify-self-end">
-            <DistributionMotif className="absolute -top-14 -right-12 hidden w-[300px] text-accent/70 sm:block" />
+            <DistributionMotif className="absolute -top-14 -right-12 hidden w-[300px] text-ink/60 sm:block" />
             <div className="card relative z-10 p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <Pill tone="neutral" dot={false}>
