@@ -152,7 +152,7 @@ node -e "const fs=require('fs');const t=fs.readFileSync('C:/Users/USER/.config/o
 
 On **2026-12-17** the complete creator → funding invoice → Node B payment → campaign funded → public share link → claimant sign-in → cWBTC + allowlist eligibility → claimant invoice → Fiber payout → creator ledger journey was executed **against the hosted URL** by `scripts/record-demo.mjs` with `DEMO_BASE_URL=https://droplink-web.onrender.com`. The resulting narrated video is `docs/demo/droplink-demo.mp4` (159.6 s) and all screenshots in `docs/screenshots/` were recaptured against the hosted app. See [`TEST_RESULTS.md`](TEST_RESULTS.md).
 
-**Try it live (`/demo`) verification — 2026-12-18 UTC:** created a campaign via the "Holder perk" template, paid its funding invoice with the demo wallet (`POST .../demo-fund`), signed in on the public claim page with the demo test key, generated a claimant invoice with `POST .../demo-invoice`, and claimed 2 CKB → **Reward sent** with a real Fiber payment reference and routing fee. The live demo campaign is `https://droplink-web.onrender.com/c/3ojFOE3daQ` (also linked automatically from `/demo`).
+**Try it live (`/demo`) verification — 2026-12-18 UTC:** created a campaign via the "Holder perk" template, paid its funding invoice with the demo wallet (`POST .../demo-fund`), signed in on the public claim page with the demo test key, generated a claimant invoice with `POST .../demo-invoice`, and claimed 2 CKB → **Reward sent** with a real Fiber payment reference and routing fee. The current live demo campaign is `https://droplink-web.onrender.com/c/AJxnZFbVxg` (25 slots × 2 CKB, cWBTC-gated) and `/demo` always selects the newest funded campaign whose title starts with `Try It Live` (or `DEMO_CAMPAIGN_SLUG` when configured).
 
 ---
 
