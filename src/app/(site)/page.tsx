@@ -149,9 +149,9 @@ export default async function LandingPage() {
                 </div>
               </dl>
 
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-[12px] bg-ink px-4 py-3 text-white">
-                <span className="text-[13px] font-medium text-white/75">Sample claim link</span>
-                <span className="mono truncate text-[12.5px] text-white/90">{sampleClaimUrl}</span>
+              <div className="mt-4 rounded-[12px] bg-ink px-4 py-3 text-white">
+                <div className="text-[11px] font-semibold tracking-wide text-white/60 uppercase">Sample claim link</div>
+                <div className="mono mt-1 break-all text-[12.5px] leading-snug text-white/90">{sampleClaimUrl}</div>
               </div>
               <p className="mt-3 text-center text-[12px] text-faint">Illustrative preview — not a live campaign</p>
             </div>
