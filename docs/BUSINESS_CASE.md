@@ -4,7 +4,7 @@
 
 > **One-line pitch:** DropLink is the simplest way for CKB and Fiber communities to pay many people small rewards — fund one pool, share one link, let automated eligibility decide who qualifies, and let Fiber pay each claimant in seconds with a verifiable payment reference.
 >
-> **Status honesty:** DropLink is a working testnet MVP (CKB testnet + Fiber testnet), hosted live at **https://droplink-web.onrender.com** (Render Free web + Railway Free Fiber node) with a narrated 2m 36s demo video recorded against the hosted app. The product, payouts, eligibility engine, dashboard and ledger are built and tested end-to-end on real testnet payments. Revenue, design partners and mainnet/escrow features are future work, described below as a plan — not as traction.
+> **Status honesty:** DropLink is a working testnet MVP (CKB testnet + Fiber testnet), hosted live at **https://droplink-web.onrender.com** (Render Free web + Railway Free Fiber node) with a narrated 2m 35s demo video recorded against the hosted app. The product, payouts, eligibility engine, dashboard and ledger are built and tested end-to-end on real testnet payments. Revenue, design partners and mainnet/escrow features are future work, described below as a plan — not as traction.
 
 ---
 

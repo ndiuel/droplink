@@ -268,7 +268,11 @@ async function main() {
     await payFromNodeB(invoice);
     await overlay(page, narration[3].caption);
     const checkBtn = page.getByRole("button", { name: "Check status now" });
-    if (await checkBtn.isVisible().catch(() => false)) await click(page, checkBtn).catch(() => undefined);
+    if (await checkBtn.isVisible().catch(() => false)) {
+      // Short timeout: the button is disabled while auto-polling, and the page
+      // confirms funding on its own; never block the demo for 30s here.
+      await checkBtn.click({ timeout: 2500 }).catch(() => undefined);
+    }
     await page.getByRole("heading", { name: "Campaign funded" }).waitFor();
     await page.waitForTimeout(1600);
   });

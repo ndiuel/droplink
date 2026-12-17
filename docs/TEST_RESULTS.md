@@ -34,7 +34,7 @@ Recorded on **2026-12-17** on the final code in this repository (after adding co
 | Health endpoint | `GET /api/health` (local) | **Pass** — `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}` |
 | Hosted health endpoint | `GET https://droplink-web.onrender.com/api/health` | **Pass** — `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}` (Render Free web + Railway Free Fiber node, channel `ChannelReady`) |
 | Hosted full journey | `DEMO_BASE_URL=https://droplink-web.onrender.com node scripts/record-demo.mjs` | **Pass** — creator sign-in → campaign creation → hosted funding invoice paid by Node B → funded → hosted share link → claimant sign-in + cWBTC/allowlist checks → Fiber payout → ledger, all against the public URL |
-| Demo video (hosted) | `docs/demo/droplink-demo.mp4` | **Recorded** — 156.1 s (2m 36s), 1280×720 H.264/AAC, 5.5 MB, real testnet flow against the hosted app |
+| Demo video (hosted) | `docs/demo/droplink-demo.mp4` | **Recorded** — 154.6 s (2m 35s), 1280×720 H.264/AAC, 5.8 MB, real testnet flow against the hosted app |
 | Live CKB adapters probe | `CkbAdapter` via `tsx` | **Pass** — generic type-script cell count `1` for cWBTC on holder; live Spore count `30` for holder, `0` for other wallets |
 
 > Note: on Windows PowerShell, `npm run build` can return a non-zero shell exit code because Prisma prints a stderr banner while the build itself succeeds. Success was verified by build output and the presence of `.next/BUILD_ID`.
@@ -178,7 +178,7 @@ Running 4 tests using 1 worker
 
 ### Demo video
 
-- File: `docs/demo/droplink-demo.mp4` — **156.1 s (2m 36s)**, 1280×720, H.264 video + AAC audio, 5.5 MB.
+- File: `docs/demo/droplink-demo.mp4` — **154.6 s (2m 35s)**, 1280×720, H.264 video + AAC audio, 5.8 MB.
 - Recorded live by `scripts/record-demo.mjs` against the **hosted app** `https://droplink-web.onrender.com`: creator sign-in → create campaign (2 CKB × 3 claimants = 6 CKB) with cWBTC token + allowlist requirements → hosted Fiber funding invoice paid by Node B → auto-verified **Campaign funded** → copy hosted share link → sign out → claimant (holder wallet) signs in on the hosted public link → both requirements eligible → submits real Fiber invoice → **Reward sent** with payment reference → creator view of the updated dashboard and transaction history. Opening/closing narration and captions call out `droplink-web.onrender.com`; the detail scene visibly shows the hosted share URL.
 - Narration generated with free Windows SAPI TTS (`scripts/make-demo-audio.ps1`) and muxed at scene timestamps by `scripts/build-demo-video.mjs`. The script path still works against a local server with `DEMO_BASE_URL=http://localhost:3000`.
 

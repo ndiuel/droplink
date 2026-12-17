@@ -22,7 +22,7 @@ DropLink is a consumer-facing reward distribution platform on **Nervos CKB** and
 - Public claim link: wallet sign-in → per-requirement eligibility checklist with social connect/link actions → claimant Fiber invoice → Fiber payout with confirmation
 - Concurrency-safe slot reservation, duplicate-claim / invoice-reuse prevention, failure slot release, and reconciliation of uncertain payments without blind resends
 - Creator dashboard, campaign detail with references, transaction ledger, responsive mobile-first claim page
-- 103 automated tests + 5 live Fiber checks + 4 full Playwright journeys on real testnet payments — plus a narrated 2m 36s demo video recorded against the hosted app
+- 103 automated tests + 5 live Fiber checks + 4 full Playwright journeys on real testnet payments — plus a narrated 2m 35s demo video recorded against the hosted app
 - **Live hosted at <https://droplink-web.onrender.com>** (Render Free web + Railway Free Fiber node with persistent volume + isolated PostgreSQL schema; $0/month, no laptop dependency)
 
 **What is intentionally not built:** swaps, AI features, analytics, chat, admin features, likes/retweets. Unsupported/unconfigured rules are shown as unavailable rather than as fake controls. Social providers (Discord, Telegram, X) are fully coded against free APIs and covered by mocked-API tests, but live provider checks require free app credentials/bot token (see `docs/SOCIAL_SETUP.md`).
@@ -124,7 +124,7 @@ Product screenshots (all captured against the hosted URL): [`docs/screenshots/`]
 
 ## 5. Video demonstration
 
-- **Hosted demo video:** [`docs/demo/droplink-demo.mp4`](demo/droplink-demo.mp4) — 2m 36s (156.1 s), 1280×720 H.264/AAC, 5.5 MB, narrated, step captions, recorded live against **https://droplink-web.onrender.com** with real CKB + Fiber testnet payments. The opening/closing narration and captions state the hosted URL, and the campaign detail scene shows the hosted share link `https://droplink-web.onrender.com/c/<slug>`.
+- **Hosted demo video:** [`docs/demo/droplink-demo.mp4`](demo/droplink-demo.mp4) — 2m 35s (154.6 s), 1280×720 H.264/AAC, 5.8 MB, narrated, step captions, recorded live against **https://droplink-web.onrender.com** with real CKB + Fiber testnet payments. The opening/closing narration and captions state the hosted URL, and the campaign detail scene shows the hosted share link `https://droplink-web.onrender.com/c/<slug>`.
 - **Recording pipeline (reproducible):** `docs/demo/narration.json` → `scripts/make-demo-audio.ps1` (free Windows SAPI TTS) → `scripts/record-demo.mjs` with `DEMO_BASE_URL=https://droplink-web.onrender.com` (Playwright + CDP screencast of a real hosted creator→fund→claim→ledger journey with cWBTC + allowlist requirements; local Node B only supplies testnet invoices/payment for the recording) → `scripts/build-demo-video.mjs` (ffmpeg mix/mux).
 - **Public video URL:** `[YouTube/Loom upload URL — to be filled after upload]` (the MP4 is included in the submission package)
 - The script below describes the walkthrough covered by the recording and can be reused for a live presentation.
@@ -210,7 +210,7 @@ If any check is unavailable (CKB indexer down, social provider error/API denial)
 - **Vitest (103 tests):** amount/validation unit tests; campaign creation, authorization, funding lifecycle; claim success, every requirement type (UDT preset + custom script, allowlist, NFT, Spore any/cluster, Discord, Telegram, X account, X follow, multi-requirement AND, unavailable checks failing closed), forged eligibility data, duplicate claims, invoice reuse, concurrency (10 claimants / 3 slots), last-slot race, expiry, insufficient funds, invoice validation (invalid, expired, wrong amount, unsupported asset, no expiry), failure slot release, pending + reconciliation, timeout reconciliation, node outage, no-resend guarantees, ownership; wallet sign-in security; social OAuth state/wrong-wallet/replay/redirect sanitization, token encryption, Discord membership/roles/refresh, X PKCE/follow/pagination/tier-403/refresh, Telegram deep-link `/start` linking/replay/expiry/identity theft, `my_chat_member` chat discovery, bot-admin validation, membership status mapping.
 - **Live Fiber test (`npm run fiber:live-test`, 5 checks):** real testnet payments both directions between Node A and Node B, invalid invoice rejection, expired invoice detection, wrong-amount detection, duplicate payment rejection.
 - **Playwright E2E (4 journeys, real testnet):** full creator → funding → copy link → claimant 1 → dashboard update → claimant 2 → limit enforced → third wallet & API bypass rejected → transaction history; cWBTC token-hold campaign with non-holder rejected and holder paid; Spore NFT campaign with live Spore indexer query; allowlist + custom UDT type-script campaign with multi-requirement checklist and a bogus script rejected at creation.
-- **Demo video:** `docs/demo/droplink-demo.mp4` (156.1 s) recorded by `scripts/record-demo.mjs` against **https://droplink-web.onrender.com**, performing a real testnet creator → fund → claimant journey with cWBTC + allowlist requirements; `GET https://droplink-web.onrender.com/api/health` verified `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}` before recording.
+- **Demo video:** `docs/demo/droplink-demo.mp4` (154.6 s) recorded by `scripts/record-demo.mjs` against **https://droplink-web.onrender.com**, performing a real testnet creator → fund → claimant journey with cWBTC + allowlist requirements; `GET https://droplink-web.onrender.com/api/health` verified `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}` before recording.
 
 Full outputs: [`docs/TEST_RESULTS.md`](TEST_RESULTS.md).
 
@@ -255,7 +255,7 @@ If the hackathon requires disclosure of AI tooling, use/adapt the following:
 | Target audience, market research, PMF, acquisition | This document §2 |
 | Team name and members | §3 — **placeholder, to be filled** |
 | Hosted product interface | §4 — **live at <https://droplink-web.onrender.com>** (Render Free web + Railway Free Fiber node + isolated DB schema; runbook in `docs/HOSTING.md`) |
-| Video demonstration | [`docs/demo/droplink-demo.mp4`](demo/droplink-demo.mp4) (2m 36s, recorded against the hosted URL) + script in §5; public upload URL placeholder |
+| Video demonstration | [`docs/demo/droplink-demo.mp4`](demo/droplink-demo.mp4) (2m 35s, recorded against the hosted URL) + script in §5; public upload URL placeholder |
 | Social provider setup | [`docs/SOCIAL_SETUP.md`](SOCIAL_SETUP.md) |
 | Technical breakdown incl. Fiber usage | §6 + README + source code |
 | Future roadmap & GTM | §7 |
