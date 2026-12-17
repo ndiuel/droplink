@@ -109,8 +109,9 @@ open_channel_when_funded() {
     SNIPPET="$(printf '%s' "$OUT" | tr -d '\n' | cut -c1-240)"
     echo "[$label] attempt ${attempt}: ${SNIPPET}"
     if printf '%s' "$OUT" | grep -q 'temporary_channel_id'; then
-      echo "[$label] Channel opening started (500 CKB to the public relay). It becomes ChannelReady after on-chain confirmation."
-      return 0
+      echo "[$label] Channel opening requested (500 CKB to the public relay). Waiting for the funding transaction to appear on-chain..."
+      sleep 45
+      continue
     fi
     sleep 60
   done
