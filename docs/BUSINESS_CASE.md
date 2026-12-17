@@ -4,7 +4,7 @@
 
 > **One-line pitch:** DropLink is the simplest way for CKB and Fiber communities to pay many people small rewards — fund one pool, share one link, let automated eligibility decide who qualifies, and let Fiber pay each claimant in seconds with a verifiable payment reference.
 >
-> **Status honesty:** DropLink is a working testnet MVP (CKB testnet + Fiber testnet), hosted live at **https://droplink-web.onrender.com** (Render Free web + Railway Free Fiber node) with a narrated 2m 40s demo video recorded against the hosted app. The product, payouts, eligibility engine, dashboard and ledger are built and tested end-to-end on real testnet payments. Revenue, design partners and mainnet/escrow features are future work, described below as a plan — not as traction.
+> **Status honesty:** DropLink is a working testnet MVP (CKB testnet + Fiber testnet), hosted live at **https://droplink-web.onrender.com** (Render Free web + Railway Free Fiber node), with a hosted **Try it live** demo at **https://droplink-web.onrender.com/demo** and a narrated 2m 40s demo video recorded against the hosted app. The product, payouts, eligibility engine, dashboard and ledger are built and tested end-to-end on real testnet payments. Revenue, design partners and mainnet/escrow features are future work, described below as a plan — not as traction.
 
 ---
 
@@ -16,6 +16,7 @@ Communities and ecosystems constantly need to pay **many people small amounts**:
 - an NFT collection gives holders a 2 CKB perk;
 - a hackathon organizer pays 50 finishers a fixed reward;
 - a DAO sends micro-grants to 20 approved contributors;
+- a creator runs a social giveaway — for example “2 CKB to 10 winners on X” — and wants to pay the first 10 eligible claimers (or a selected winner allowlist) without collecting wallet addresses, chasing screenshots, or sending transfers one by one;
 - a creator rewards followers who joined a channel and followed an account.
 
 Today this is done with spreadsheets, screenshots and manual transfers, or with generic quest/airdrop tools that don't fit CKB and Fiber. The operator has to collect addresses, check eligibility by hand, chase people, send dozens of transactions one by one (each with fees and delay), and maintain a messy record of who was paid.
@@ -24,11 +25,11 @@ For **CKB/Fiber communities** the gap is sharper: there is no native, link-first
 
 ## 2. The solution
 
-DropLink turns a reward pool into a **single shareable claim link**:
+DropLink turns a reward pool into a **single shareable claim link** for social giveaways, holder perks, hackathon rewards or community micro-grants:
 
 1. **Create & fund:** the creator sets reward per claimant, max claimants, expiry and any combination of eligibility rules. DropLink computes the pool and generates a **single-use Fiber invoice** for exactly that amount. The campaign activates only after DropLink's Fiber node confirms the payment.
 2. **Share one link:** claimants open the public page, sign in with a CKB wallet, and see a live eligibility checklist.
-3. **Automated eligibility:** every rule is verified server-side — on-chain token balances (any custom UDT type script), Spore/generic NFTs, wallet allowlists, Discord/Telegram/X membership or follow. No screenshots, no manual approval.
+3. **Eligibility:** every rule is verified server-side — on-chain token balances (any custom UDT type script), Spore/generic NFTs, wallet allowlists, Discord/Telegram/X membership or follow. No screenshots, no manual approval. For a typical social giveaway, the creator picks the **Social giveaway template** (2 CKB × 10 winners), shares one link, and the first 10 eligible wallets claim — optionally gating with an X follow/account rule or a winner allowlist.
 4. **Fiber payout:** the claimant supplies their own Fiber invoice for the exact reward. DropLink validates amount, asset, expiry and reuse, atomically reserves one slot, pays through Fiber, and marks the claim complete only after the node confirms success. Failures release the slot; uncertain outcomes are reconciled, never blindly resent.
 5. **Verifiable ledger:** every funding payment and reward payout is stored with its Fiber payment hash, amount, fee and status — visible to the creator in real time.
 

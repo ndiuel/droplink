@@ -8,9 +8,11 @@ The hosted demo runs entirely on free tiers with **no dependency on a local lapt
 | --- | --- | --- | --- |
 | Web app (`droplink-web`) | Render **Free** web service, oregon, Node 22.16.0 | $0 | Ephemeral; rebuilt from GitHub `main` (trigger via Render dashboard/API; connect the Render GitHub integration for push-triggered auto-deploy) |
 | Database | Isolated `droplink` schema in the workspace's existing Render free PostgreSQL (`coinleague-db`) | $0 | Render PostgreSQL (free instance expires 2027-01-13) |
-| Fiber testnet node (`fiber`) | Railway **Free** project `droplink`, Docker service from `fiber/` | $0 (uses part of Railway's $5/month free usage allowance) | Railway volume `fiber-volume`, 0.5 GB mounted at `/data` |
+| Fiber testnet node + demo wallet (`fiber`) | Railway **Free** project `droplink`, Docker service from `fiber/` running two `fnn` nodes (main + demo wallet) | $0 (uses part of Railway's $5/month free usage allowance) | Railway volume `fiber-volume`, 0.5 GB mounted at `/data` (main node + `/data/demo`) |
 
-> **Fiber version / network:** `fnn` v0.10.1 on CKB **testnet**, currency `Fibt`. The node has a **ChannelReady 500 CKB channel** to the public `bottle` relay. Testnet only — do not use with real funds.
+> **Fiber version / network:** `fnn` v0.10.1 on CKB **testnet**, currency `Fibt`. Both nodes have a **ChannelReady 500 CKB channel** to the public `bottle` relay. Testnet only — do not use with real funds.
+>
+> **Try it live:** <https://droplink-web.onrender.com/demo> — a pre-funded demo drop plus one-click demo test key, demo claimant invoice, and demo-wallet funding (real CKB/Fiber testnet payments).
 
 ---
 
@@ -22,20 +24,26 @@ Browser → https://droplink-web.onrender.com   (Render Free, Next.js App Router
               ├── PostgreSQL: coinleague-db → schema "droplink"
               │     (Prisma migrations create/own only the droplink schema)
               │
-              └── HTTPS POST https://fiber-production-96eafe31.up.railway.app/<FIBER_AUTH_TOKEN>
-                        → fiber/rpc-proxy.py → 127.0.0.1:18227 (fnn JSON-RPC, loopback only)
-                              │
-                              └── fnn (Railway Free, /data persistent volume)
+              ├── HTTPS POST https://fiber-production-96eafe31.up.railway.app/<FIBER_AUTH_TOKEN>
+              │         → fiber/rpc-proxy.py → 127.0.0.1:18227 (main fnn, loopback only)
+              │               └── fnn (Railway Free, /data)
+              │                     ↕ 500 CKB channel
+              │                   bottle public relay ↕ claimant / creator Fiber wallets
+              │
+              └── HTTPS POST https://fiber-production-96eafe31.up.railway.app/demo-<FIBER_DEMO_AUTH_TOKEN>
+                        → fiber/rpc-proxy.py → 127.0.0.1:18237 (demo wallet fnn, loopback only)
+                              └── fnn (Railway Free, /data/demo)
                                     ↕ 500 CKB channel
-                                  bottle public relay ↕ claimant / creator Fiber wallets
+                                  bottle public relay ↕ main DropLink node
 ```
 
-- The browser never talks to the Fiber node.
-- The Fiber RPC is **not** exposed without the secret path token. `fiber/rpc-proxy.py` answers only:
+- The browser never talks to either Fiber node.
+- The Fiber RPC is **not** exposed without the secret path tokens. `fiber/rpc-proxy.py` answers only:
   - `GET /health` → `200 ok` (host health check / keep-alive only; no node details)
-  - `POST /<FIBER_AUTH_TOKEN>` → forwards the JSON-RPC body to loopback `fnn`
+  - `POST /<FIBER_AUTH_TOKEN>` → forwards the JSON-RPC body to the main node on loopback `18227`
+  - `POST /demo-<FIBER_DEMO_AUTH_TOKEN>` → forwards to the demo wallet node on loopback `18237`
   - everything else → `404`
-  - Routine access logs are suppressed so the token never appears in logs.
+  - Routine access logs are suppressed so tokens never appear in logs.
 - The Railway container makes an outbound request to `https://droplink-web.onrender.com/api/live` every 45 s (`FIBER_KEEPALIVE_URL`). That single keep-alive keeps **both** free services awake: Railway Free sleeps services after ~5–10 min without outbound traffic, and Render Free spins down web services after 15 min without inbound traffic.
 
 ### Why two providers?
@@ -70,6 +78,8 @@ Browser → https://droplink-web.onrender.com   (Render Free, Next.js App Router
 | `FIBER_PAYMENT_RECONCILE_GRACE_MS` | `60000` |
 | `ENABLE_TEST_WALLET` | `true` — **hosted testnet demo only** |
 | `NEXT_PUBLIC_ENABLE_TEST_WALLET` | `true` — baked into the hosted build; **hosted testnet demo only** |
+| `ENABLE_DEMO_MODE` | `true` — enables "Try it live" demo endpoints and UI |
+| `FIBER_DEMO_RPC_URL` | `https://fiber-production-96eafe31.up.railway.app/demo-<FIBER_DEMO_AUTH_TOKEN>` (server-side only) |
 
 `APP_URL` is intentionally unset so `getAppUrl()` uses Render's automatic `RENDER_EXTERNAL_URL` (`https://droplink-web.onrender.com`) for share links and OAuth redirects. `NEXT_PUBLIC_*` variables are baked at build time; changing them requires a redeploy/rebuild.
 
@@ -83,21 +93,38 @@ Browser → https://droplink-web.onrender.com   (Render Free, Next.js App Router
 
 - Project: `droplink` (id `5f24245f-53cb-491c-9864-e11c2a4a3c89`), service `fiber` (id `cd350af9-2701-4b6b-906a-385018f08288`), region `ams`
 - Volume: `fiber-volume` (id `2ec0b70f-3998-4d2a-aec3-bab3871155f6`), 0.5 GB (500 MB), mounted at `/data`
-- Public domain: `https://fiber-production-96eafe31.up.railway.app` (only `/health` and `/<FIBER_AUTH_TOKEN>` respond)
+- Public domain: `https://fiber-production-96eafe31.up.railway.app` (only `/health`, `/<FIBER_AUTH_TOKEN>` and `/demo-<FIBER_DEMO_AUTH_TOKEN>` respond)
+
+**Main DropLink node**
+
 - Node pubkey: `030b0d817e3f9b587703a94045f923af6c34041afeb1f6983a7e85c3676bdf81f5`
 - Testnet funding address: `ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqgk7fyhrxz4y3rrp4kxn4nqznzxuxpkdzq4v0syz` (legacy: `ckt1qyqpdujfwxv92fzxxrtvd8txq9xydcvrv6yqz34xn3`)
 - Funding: 10,000 testnet CKB requested from `faucet-api.nervos.org`; the entrypoint automatically opened one 500 CKB public channel to `bottle` (`ChannelReady`).
 
+**Demo wallet node** (`/data/demo`, loopback RPC `18237`, P2P `8229`)
+
+- Node pubkey: `036f3517642496fa43f0b30375071d5240fe02a351c69ed7d7d42a86ab143cd3ab`
+- Testnet funding address: `ckt1qzda0cr08m85hc8jlnfp3zer7xulejywt49kt2rr0vthywaa50xwsqwnasu7qs6pl7al9c2ttv60mamvjg4nd6s0gw92w` (legacy: `ckt1qyqd8mpeupp5rlam7ts5kke5lhmkey3txm4qya35r7`)
+- Funding: 10,000 testnet CKB from the faucet API; 500 CKB `ChannelReady` channel to `bottle`.
+- Used only by `src/lib/demo.ts` via the server-side `FIBER_DEMO_RPC_URL`:
+  - `POST /api/campaigns/[slug]/demo-invoice` (signed-in claimant) creates a real invoice on the demo node for the campaign's exact stored reward (≤100 CKB).
+  - `POST /api/campaigns/[id]/demo-fund` (campaign creator) has the demo node pay the campaign's own open funding invoice (≤100 CKB), then verifies the payment on the main node through the normal `verifyCampaignFunding` path.
+  - No arbitrary client-supplied amounts or invoices are paid; the demo node only pays DropLink's own funding invoice for the creator's campaign.
+- The hosted `/demo` page automatically lists the newest funded campaign whose title starts with `Try It Live` (or `DEMO_CAMPAIGN_SLUG` if set) and shows the public demo test key (`0x` + 11×32; testnet only) used for one-click sign-in.
+
 | Railway variable | Purpose |
 | --- | --- |
-| `FIBER_SECRET_KEY_PASSWORD` | Encrypts `/data/ckb/key` on first `fnn` start — **back this up; the node key cannot be recovered without it** |
-| `FIBER_AUTH_TOKEN` | Secret path token for `rpc-proxy.py` (also embedded in Render's `FIBER_RPC_URL`) |
-| `FIBER_AUTO_OPEN_CHANNEL` | `true` — automatically opens the 500 CKB channel to `bottle` once the node wallet is funded |
+| `FIBER_SECRET_KEY_PASSWORD` | Encrypts `/data/ckb/key` on first main `fnn` start — **back this up; the node key cannot be recovered without it** |
+| `FIBER_AUTH_TOKEN` | Secret path token for the main node in `rpc-proxy.py` (also embedded in Render's `FIBER_RPC_URL`) |
+| `FIBER_ENABLE_DEMO_NODE` | `true` — starts the second demo-wallet `fnn` node in the same container |
+| `FIBER_DEMO_SECRET_KEY_PASSWORD` | Encrypts `/data/demo/ckb/key` on first demo `fnn` start — back this up too |
+| `FIBER_DEMO_AUTH_TOKEN` | Secret path token for the demo node (`/demo-<token>`), also embedded in Render's `FIBER_DEMO_RPC_URL` |
+| `FIBER_AUTO_OPEN_CHANNEL` | `true` — automatically opens a 500 CKB channel to `bottle` for each funded node (retries until the funding tx appears on-chain) |
 | `FIBER_RELAY_PUBKEY` | `02b6d4e3ab86a2ca2fad6fae0ecb2e1e559e0b911939872a90abdda6d20302be71` (`bottle`) |
 | `FIBER_RELAY_ADDRESS` | `/dns4/bottle.fiber.channel/tcp/8119/p2p/QmXen3eUHhywmutEzydCsW4hXBoeVmdET2FJvMX69XJ1Eo` |
 | `FIBER_KEEPALIVE_URL` | `https://droplink-web.onrender.com/api/live` — curled every 45 s to keep Railway + Render awake |
 
-`PORT` is injected by Railway (currently `8080`); the container listens on `$PORT` with the proxy and runs `fnn` RPC on loopback `127.0.0.1:18227` and P2P on `8228`.
+`PORT` is injected by Railway (currently `8080`); the container listens on `$PORT` with the proxy and runs the main `fnn` RPC on loopback `127.0.0.1:18227` / P2P `8228`, and the demo `fnn` RPC on loopback `127.0.0.1:18237` / P2P `8229`.
 
 Never commit any of these values to the repository. They live in Render/Railway environment variables and the local secrets folder used during setup.
 
@@ -124,6 +151,8 @@ node -e "const fs=require('fs');const t=fs.readFileSync('C:/Users/USER/.config/o
 ```
 
 On **2026-12-17** the complete creator → funding invoice → Node B payment → campaign funded → public share link → claimant sign-in → cWBTC + allowlist eligibility → claimant invoice → Fiber payout → creator ledger journey was executed **against the hosted URL** by `scripts/record-demo.mjs` with `DEMO_BASE_URL=https://droplink-web.onrender.com`. The resulting narrated video is `docs/demo/droplink-demo.mp4` (159.6 s) and all screenshots in `docs/screenshots/` were recaptured against the hosted app. See [`TEST_RESULTS.md`](TEST_RESULTS.md).
+
+**Try it live (`/demo`) verification — 2026-12-18 UTC:** created a campaign via the "Holder perk" template, paid its funding invoice with the demo wallet (`POST .../demo-fund`), signed in on the public claim page with the demo test key, generated a claimant invoice with `POST .../demo-invoice`, and claimed 2 CKB → **Reward sent** with a real Fiber payment reference and routing fee. The live demo campaign is `https://droplink-web.onrender.com/c/3ojFOE3daQ` (also linked automatically from `/demo`).
 
 ---
 
@@ -155,9 +184,9 @@ railway logs -n 100
 railway variable set FIBER_KEEPALIVE_URL=https://droplink-web.onrender.com/api/live
 ```
 
-- The `/data` volume survives redeploys/restarts; the node keeps the same key, address, channel and balance.
+- The `/data` volume survives redeploys/restarts; the main node keeps the same key, address, channel and balance. The demo wallet lives under `/data/demo`.
 - Changing a Railway variable triggers a redeploy of the service.
-- **Do not delete `fiber-volume`** — it stores `/data/ckb/key` and `/data/fiber/` channel state. Back them up (and `FIBER_SECRET_KEY_PASSWORD`) before destructive changes.
+- **Do not delete `fiber-volume`** — it stores `/data/ckb/key`, `/data/fiber/` and `/data/demo/` (keys + channel state). Back them up (and `FIBER_SECRET_KEY_PASSWORD` / `FIBER_DEMO_SECRET_KEY_PASSWORD`) before destructive changes.
 
 ### Monitoring free-tier usage
 
@@ -186,13 +215,13 @@ Render Free shares 750 instance hours/month per workspace across free web servic
    railway service link fiber
    railway volume add --mount-path /data
    ```
-   Set the variables from the table above (`railway variable set KEY=value`; use `--stdin` for `FIBER_SECRET_KEY_PASSWORD` / `FIBER_AUTH_TOKEN` so secrets do not appear in shell history/process args), then deploy:
+   Set the variables from the table above (`railway variable set KEY=value`; use `--stdin` for `FIBER_SECRET_KEY_PASSWORD` / `FIBER_AUTH_TOKEN` / `FIBER_DEMO_SECRET_KEY_PASSWORD` / `FIBER_DEMO_AUTH_TOKEN` so secrets do not appear in shell history/process args), then deploy:
    ```powershell
    railway up fiber --path-as-root --detach --json
    railway domain --json
    ```
-3. Wait for the deploy logs to print `[fiber] Fiber node testnet funding address: ckt1...`, then fund that address with ≥505 CKB testnet CKB (10,000 CKB via the faucet API as documented in [`FIBER_NODE_SETUP.md`](FIBER_NODE_SETUP.md)). The container automatically opens a 500 CKB channel to `bottle` and becomes `ChannelReady` after confirmation.
-4. **Render web service** using `droplink-web` (free plan, Node 22.16.0, build/start commands above) with `DATABASE_URL` pointing at your PostgreSQL + `?schema=droplink`, and `FIBER_RPC_URL` pointing at `https://<railway-domain>/<FIBER_AUTH_TOKEN>`. Set both test-wallet variables to `true` only for a testnet demo.
+3. Wait for the deploy logs to print `[fiber] Fiber node testnet funding address: ckt1...` and (when demo mode is enabled) `[fiber-demo] Fiber node testnet funding address: ckt1...`, then fund each address with ≥505 CKB testnet CKB (10,000 CKB via the faucet API as documented in [`FIBER_NODE_SETUP.md`](FIBER_NODE_SETUP.md)). The container automatically opens a 500 CKB channel to `bottle` for each funded node and becomes `ChannelReady` after confirmation.
+4. **Render web service** using `droplink-web` (free plan, Node 22.16.0, build/start commands above) with `DATABASE_URL` pointing at your PostgreSQL + `?schema=droplink`, `FIBER_RPC_URL` pointing at `https://<railway-domain>/<FIBER_AUTH_TOKEN>`, plus `ENABLE_DEMO_MODE=true` and `FIBER_DEMO_RPC_URL=https://<railway-domain>/demo-<FIBER_DEMO_AUTH_TOKEN>` for the Try it live demo. Set both test-wallet variables to `true` only for a testnet demo.
 5. Update `FIBER_KEEPALIVE_URL` on Railway to `https://<render-service>.onrender.com/api/live` and redeploy so the keep-alive loop keeps both free services awake.
 6. Confirm `GET https://<render-service>.onrender.com/api/health` returns `ok: true`, `db: true`, `fiber.ok: true`, `channels: 1`.
 7. Re-record the demo against the hosted URL:
@@ -207,6 +236,6 @@ Render Free shares 750 instance hours/month per workspace across free web servic
 
 ## 6. Honest disclosure for judges
 
-- **Working:** hosted web UI, wallet sign-in, campaign creation, real Fiber testnet funding invoices, server-side CKB eligibility checks (cWBTC / any UDT, Spore, allowlists), real Fiber payouts with confirmation/reconciliation, ledger, and hosted end-to-end demo video. No mocked payment flows in the product journey.
-- **Testnet + test-wallet demo mode:** the hosted demo is on CKB/Fiber **testnet** and intentionally enables the test-wallet private-key sign-in (labeled TESTNET ONLY) so judges can reproduce the recorded flow with a disposable testnet key; it is not a production wallet flow. Social provider checks are implemented and mocked-API tested only (free credentials not supplied).
+- **Working:** hosted web UI, wallet sign-in, campaign creation (including the Social giveaway / Holder perk / Hackathon templates), real Fiber testnet funding invoices, server-side CKB eligibility checks (cWBTC / any UDT, Spore, allowlists), real Fiber payouts with confirmation/reconciliation, ledger, the hosted "Try it live" demo wallet flow (`/demo`), and hosted end-to-end demo video. No mocked payment flows in the product journey.
+- **Testnet + test-wallet demo mode:** the hosted demo is on CKB/Fiber **testnet** and intentionally enables the test-wallet private-key sign-in (labeled TESTNET ONLY) plus the shared demo wallet so judges can reproduce the flow with disposable testnet keys; it is not a production wallet flow. The demo wallet is a real second testnet Fiber node with a 500 CKB channel pre-funded from the faucet; payments are real on testnet but have no real value, and the demo drop/demo wallet may be reset. Social provider checks are implemented and mocked-API tested only (free credentials not supplied; X follow/account rule appears when X is configured).
 - **Free-tier architecture:** web on Render Free, Fiber node on Railway Free with a 0.5 GB volume, and DB in an isolated schema on the workspace's existing free Render Postgres (expires 2027-01-13). A production version needs paid/dedicated hosting, a dedicated DB, test wallet disabled, and mainnet/escrow work described in [`SUBMISSION.md`](SUBMISSION.md) and [`BUSINESS_CASE.md`](BUSINESS_CASE.md).

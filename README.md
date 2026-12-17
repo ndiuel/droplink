@@ -10,6 +10,8 @@ DropLink is a consumer-facing reward distribution platform built on **Nervos CKB
 
 **Live demo:** **[https://droplink-web.onrender.com](https://droplink-web.onrender.com)** — hosted on Render + Railway free tiers (no laptop dependency; deployment details in [`docs/HOSTING.md`](docs/HOSTING.md)).
 
+**Try it live (no wallet/node setup):** **[https://droplink-web.onrender.com/demo](https://droplink-web.onrender.com/demo)** — open the pre-funded demo drop, sign in with the one-click demo testnet key, generate a demo claimant invoice, and claim real testnet CKB; or create your own campaign (try the **Social giveaway** template) and pay its funding invoice with the demo wallet.
+
 **Demo video:** [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) (2m 40s, narrated, recorded against the **hosted app** at `https://droplink-web.onrender.com` with real CKB/Fiber testnet payments; script in `scripts/record-demo.mjs`, narration in `docs/demo/narration.json`).
 
 More screenshots (campaign detail and requirements, funding, claim checklist on desktop/mobile, dashboard, transactions) are in [`docs/screenshots/`](docs/screenshots).
@@ -21,7 +23,8 @@ More screenshots (campaign detail and requirements, funding, claim checklist on 
 | Area | Status |
 | --- | --- |
 | CKB wallet sign-in (CCC connector + message signature verification) | Working on CKB testnet |
-| Create campaign (title, description, reward, slots, expiry, eligibility) | Working, server-computed total |
+| Create campaign (title, description, reward, slots, expiry, eligibility) | Working, server-computed total; quick-start templates for **social giveaways**, holder perks and hackathon rewards |
+| Hosted "Try it live" demo (`/demo`) | Working with a real second Fiber testnet demo-wallet node: one-click demo test key, generate demo claimant invoice, pay campaign funding invoice with demo wallet, real testnet payouts |
 | Funding via Fiber invoice on DropLink's node + real payment verification | Working on Fiber testnet |
 | Public claim link, one claim per wallet, atomic slot reservation | Working (PostgreSQL row locks + constraints) |
 | Claimant Fiber invoice validation (amount, asset, expiry, reuse) | Working, via `@ckb-ccc/fiber` `parse_invoice` |
@@ -106,10 +109,10 @@ tests/
 e2e/droplink.spec.ts                # Playwright journeys against the real app + live Fiber/CKB testnet
 scripts/record-demo.mjs             # Records the narrated demo video (CDP screencast + real testnet flow)
 scripts/build-demo-video.mjs        # Assembles frames + narration audio into docs/demo/droplink-demo.mp4
-scripts/make-demo-audio.ps1         # Generates narration WAVs via Windows SAPI TTS
+scripts/make-demo-audio.py            # Natural neural TTS narration generator (Edge TTS; ready for next video re-record)
 fiber/
-  Dockerfile, entrypoint.sh         # Fiber testnet node container (key gen, address, auto channel, keepalive)
-  rpc-proxy.py, railway.json        # /health + secret-path JSON-RPC proxy for Railway/public hosting
+  Dockerfile, entrypoint.sh         # Fiber testnet node container (main + optional demo-wallet `fnn`, auto channel, keepalive)
+  rpc-proxy.py, railway.json        # /health + secret-path JSON-RPC proxies for main/demo nodes
 docs/                               # Setup, hosting runbook, social setup, submission package, test results, screenshots, demo video
 ```
 
@@ -338,9 +341,10 @@ DropLink is a standard Next.js app plus PostgreSQL plus a server-side Fiber node
 
 - **Web app:** **[https://droplink-web.onrender.com](https://droplink-web.onrender.com)** — Render Free web service `droplink-web` (oregon) built from `main` (`npm ci && npm run build`, start `npx prisma migrate deploy && npm run start`), liveness health check `/api/live`.
 - **Database:** isolated `droplink` schema inside the workspace's existing Render PostgreSQL (`coinleague-db`) via `DATABASE_URL=…?schema=droplink`. Prisma migrations create and own only the `droplink` schema; CoinLeague's `public` tables are untouched. (Render allows one active free PostgreSQL per workspace, so the shared instance avoids a paid DB; the free DB expires 2027-01-13.)
-- **Fiber node:** Railway Free project `droplink` (service `fiber`, volume `fiber-volume` mounted at `/data`, 0.5 GB) running `fnn` v0.10.1 with a **ChannelReady** 500 CKB channel to the public `bottle` relay. `fiber/Dockerfile` builds the node; `fiber/rpc-proxy.py` serves `/health` and the JSON-RPC endpoint at a secret path, and the container curls `https://droplink-web.onrender.com/api/live` every 45s so both free services stay awake. No dependency on any local machine.
+- **Fiber node:** Railway Free project `droplink` (service `fiber`, volume `fiber-volume` mounted at `/data`, 0.5 GB) running two `fnn` v0.10.1 nodes in one container: the **main DropLink node** (`/data`, RPC `18227`) and the **demo wallet node** (`/data/demo`, RPC `18237`), each with a **ChannelReady** 500 CKB channel to the public `bottle` relay. `fiber/Dockerfile` builds the nodes; `fiber/rpc-proxy.py` serves `/health` plus one secret-path JSON-RPC endpoint per node (`/<FIBER_AUTH_TOKEN>` and `/demo-<FIBER_DEMO_AUTH_TOKEN>`), and the container curls `https://droplink-web.onrender.com/api/live` every 45s so both free services stay awake. No dependency on any local machine.
+- **Try it live demo (`/demo`):** Render sets `ENABLE_DEMO_MODE=true` and `FIBER_DEMO_RPC_URL` (the demo node's secret-path URL, server-side only). The demo node creates claimant invoices for a campaign's exact reward and pays the campaign's own funding invoice; both are capped at 100 CKB and only available from authenticated routes (`/api/campaigns/[campaign]/demo-invoice`, `/api/campaigns/[campaign]/demo-fund`). The UI adds a one-click "Sign in with demo testnet key" button, a "Generate demo invoice" button on claim pages, and a "Pay with demo wallet" button on funding pages. All payments are real CKB/Fiber **testnet** transactions.
 - **Hosted demo mode:** CKB + Fiber **testnet** with the test-wallet sign-in intentionally enabled so reviewers and the recorded demo can replay the same flow using disposable testnet keys. It is labeled TESTNET ONLY in the UI and must be disabled for mainnet/production.
-- **Verified:** `GET https://droplink-web.onrender.com/api/health` → `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}`; the full creator → fund → share → claim → ledger journey was recorded live against the hosted URL on 2026-12-17 (`docs/demo/droplink-demo.mp4`, 2m 40s).
+- **Verified:** `GET https://droplink-web.onrender.com/api/health` → `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}`; the full creator → fund → share → claim → ledger journey was recorded live against the hosted URL on 2026-12-17 (`docs/demo/droplink-demo.mp4`, 2m 40s), and the hosted Try it live flow (demo-wallet funding → demo-key sign-in → generated demo invoice → 2 CKB Fiber payout) was verified end-to-end on 2026-12-18.
 
 Architecture of the hosted demo:
 
@@ -380,7 +384,8 @@ The Railway container's 45s keep-alive ping hits Render `/api/live` (outbound tr
 - **Telegram bot worker uses long polling** and assumes a single app instance; multi-instance deployments would need a webhook or a dedicated worker. Telegram live testing additionally needs a bot token and a test channel/group where the bot is an administrator (no public URL required).
 - **Social uniqueness is per linked account**, not per person: someone controlling multiple Discord/Telegram/X accounts can still claim once per wallet. One social account cannot be linked to multiple wallets and each wallet can claim once.
 - **Single receiving/sending Fiber node.** No node failover or multi-node liquidity management; if the node is unreachable, funding verification returns a clear 503 and pending payments stay pending until reconciliation.
-- **Hosted free-tier specifics:** the live demo runs on Render Free (web) + Railway Free (Fiber node with 0.5 GB volume and $5/month usage allowance) with the test-wallet sign-in intentionally enabled for this testnet hackathon build. The hosted DB is an isolated `droplink` schema inside the workspace's existing free Render PostgreSQL (`coinleague-db`, expires 2027-01-13); it does not alter CoinLeague tables, but a dedicated database is recommended for a longer-lived or production deployment. The Railway keep-alive ping depends on outbound traffic; if a free service is paused or exceeds its allowance, the UI stays honest and reports `FIBER_UNAVAILABLE` until it recovers. Do not run `ENABLE_TEST_WALLET=true` on mainnet/production.
+- **Hosted free-tier specifics:** the live demo runs on Render Free (web) + Railway Free (main + demo Fiber nodes in one container with a 0.5 GB volume and $5/month usage allowance) with the test-wallet sign-in intentionally enabled for this testnet hackathon build. The hosted DB is an isolated `droplink` schema inside the workspace's existing free Render PostgreSQL (`coinleague-db`, expires 2027-01-13); it does not alter CoinLeague tables, but a dedicated database is recommended for a longer-lived or production deployment. The Railway keep-alive ping depends on outbound traffic; if a free service is paused or exceeds its allowance, the UI stays honest and reports `FIBER_UNAVAILABLE` until it recovers. Do not run `ENABLE_TEST_WALLET=true` or `ENABLE_DEMO_MODE=true` on mainnet/production.
+- **Demo wallet (`/demo`):** the shared demo wallet is a real second Fiber testnet node pre-funded with faucet CKB, capped at 100 CKB per campaign funding/reward, and may be reset. It only creates claimant invoices for a funded campaign's exact reward and only pays DropLink's own funding invoice for a creator's campaign — never arbitrary client-supplied invoices. Testnet only; no real money.
 - **Fiber RPC exposure:** local RPC is bound to `127.0.0.1`; the hosted Fiber container exposes only `/health` plus a high-entropy secret-path JSON-RPC proxy (`fiber/rpc-proxy.py`). The official SDK client has no bearer-token option, so this path token is the access control; keep it in server-side env vars (never in the browser or git) and rotate it if leaked.
 - **Partial-payout edge case:** a payment that Fiber reports as `Failed` after the client-side timeout is still reconciled from `get_payment`; an unknown session is only failed after the grace window. If a node loses its payment database, reconciliation cannot recover history — node backups are required.
 - **One claim per wallet address**, not per person. Sybil resistance beyond wallet ownership is out of scope (no CAPTCHA, phone, or social verification).
@@ -399,4 +404,4 @@ The Railway container's 45s keep-alive ping hits Render `/api/live` (outbound tr
 - [`docs/SUBMISSION.md`](docs/SUBMISSION.md) — hackathon submission package (summary, market, team, video script, technical breakdown, roadmap, GTM, AI allowance)
 - [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) — recorded test runs, hosted deployment verification, and hosted demo video details
 - [`docs/demo/droplink-demo.mp4`](docs/demo/droplink-demo.mp4) — narrated demo video recorded against the hosted app (2m 40s) + `docs/demo/narration.json`, `timeline.json`, `audio/`
-- [`docs/screenshots/`](docs/screenshots) — product screenshots captured against the hosted app (desktop + mobile)
+- [`docs/screenshots/`](docs/screenshots) — product screenshots captured against the hosted app (Ink & Citrus theme, desktop + mobile, including the Try it live page and social giveaway template)

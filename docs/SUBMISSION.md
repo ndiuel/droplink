@@ -8,7 +8,7 @@
 
 **DropLink** — *Create. Fund. Share. Distribute.*
 
-DropLink is a consumer-facing reward distribution platform on **Nervos CKB** and **Fiber Network**. It turns a funded CKB reward pool into one shareable link. Creators configure a reward per claimant, a maximum number of claimants, an expiry and optional on-chain eligibility; DropLink generates a single-use Fiber invoice for the exact pool, verifies payment on its Fiber node, and then pays each eligible claimant through Fiber as they submit their own invoices.
+DropLink is a consumer-facing reward distribution platform on **Nervos CKB** and **Fiber Network**. It turns a funded CKB reward pool into one shareable link — for **social giveaways** (e.g. 2 CKB × 10 winners, first-come or gated by X follow/account rules and allowlists), token/Spore-holder perks, hackathon rewards and DAO micro-grants. Creators configure a reward per claimant, a maximum number of claimants, an expiry and optional on-chain/social eligibility; DropLink generates a single-use Fiber invoice for the exact pool, verifies payment on its Fiber node, and then pays each eligible claimant through Fiber as they submit their own invoices.
 
 **Problem:** distributing small CKB rewards today means collecting addresses, manually sending transactions, paying fees per transfer, and chasing screenshots for eligibility. That is slow, error-prone, and hard to verify.
 
@@ -24,6 +24,8 @@ DropLink is a consumer-facing reward distribution platform on **Nervos CKB** and
 - Creator dashboard, campaign detail with references, transaction ledger, responsive mobile-first claim page
 - 103 automated tests + 5 live Fiber checks + 4 full Playwright journeys on real testnet payments — plus a narrated 2m 40s demo video recorded against the hosted app
 - **Live hosted at <https://droplink-web.onrender.com>** (Render Free web + Railway Free Fiber node with persistent volume + isolated PostgreSQL schema; $0/month, no laptop dependency)
+- **Try it live demo at <https://droplink-web.onrender.com/demo>** — no wallet/Fiber-node setup: pre-funded demo drop, one-click demo testnet key, generated demo claimant invoice, demo-wallet funding for creator campaigns, all real CKB/Fiber testnet payments
+- **Campaign templates** for Social giveaways ("X Giveaway Drop" 2 CKB × 10), Holder perks (cWBTC), and Hackathon rewards; **Ink & Citrus** visual identity (graphite + citrus lime)
 
 **What is intentionally not built:** swaps, AI features, analytics, chat, admin features, likes/retweets. Unsupported/unconfigured rules are shown as unavailable rather than as fake controls. Social providers (Discord, Telegram, X) are fully coded against free APIs and covered by mocked-API tests, but live provider checks require free app credentials/bot token (see `docs/SOCIAL_SETUP.md`).
 
@@ -113,7 +115,8 @@ DropLink is a consumer-facing reward distribution platform on **Nervos CKB** and
 - **Hosted architecture (no laptop dependency):**
   - **Web app:** Render **Free** web service `droplink-web` (oregon, Node 22.16.0) built from `main`; `npm ci && npm run build` / `npx prisma migrate deploy && npm run start`; liveness `/api/live`. Share links use runtime `RENDER_EXTERNAL_URL` → `https://droplink-web.onrender.com/c/<slug>`.
   - **Database:** isolated `droplink` schema inside the workspace's existing Render PostgreSQL `coinleague-db` via `?schema=droplink` (Prisma owns only that schema; CoinLeague's `public` tables untouched). Render allows one active free database per workspace, so sharing the instance keeps hosting at $0; it expires 2027-01-13.
-  - **Fiber testnet node:** Railway **Free** project `droplink`, service `fiber`, 0.5 GB persistent volume at `/data`, `fnn` v0.10.1 with a **ChannelReady** 500 CKB channel to the public `bottle` relay. `fiber/rpc-proxy.py` exposes only `/health` and a high-entropy secret-path JSON-RPC endpoint over HTTPS (server-side token only); the container curls `https://droplink-web.onrender.com/api/live` every 45 s to keep both free services warm.
+  - **Fiber testnet node:** Railway **Free** project `droplink`, service `fiber`, 0.5 GB persistent volume at `/data`, running two `fnn` v0.10.1 nodes in one container: the main DropLink node (channel with the public `bottle` relay is **ChannelReady**, 500 CKB) and a pre-funded **demo wallet node** (`/data/demo`, 500 CKB channel). `fiber/rpc-proxy.py` exposes only `/health` and one high-entropy secret-path JSON-RPC endpoint per node over HTTPS (server-side tokens only); the container curls `https://droplink-web.onrender.com/api/live` every 45 s to keep both free services warm.
+  - **Try it live demo flow:** `/demo` lists the live funded demo drop and a disposable testnet key. Claimants can sign in with one click, press **Generate demo invoice** (a real invoice on the demo wallet node for the campaign's exact reward), and claim — the main node validates it and sends a real testnet Fiber payout. Creators can create a campaign (using the Social giveaway / Holder perk / Hackathon template) and press **Pay with demo wallet** on the funding page; the demo node pays the campaign's own funding invoice (≤100 CKB), verified through the normal main-node funding path. Endpoints require an authenticated session and never pay arbitrary client-supplied amounts/invoices.
   - **Test-wallet demo mode:** the hosted **testnet** demo intentionally enables the test-wallet sign-in (labeled TESTNET ONLY) so judges and the recorded video can replay the exact flow with a disposable testnet key. It is disabled by default and must stay disabled for mainnet/production.
 - **Why not one provider?** Render requires a payment method for private Fiber services with disks and for a dedicated database; Railway Free provides a persistent 0.5 GB volume and $5/month usage without a card. Combining free allowances gives a live, always-on testnet deployment at $0/month. An all-Render paid Blueprint remains in `render.yaml`.
 - **Runbook:** [`docs/HOSTING.md`](HOSTING.md) (exact env vars, Railway commands, secrets layout, verification, free-tier caveats).
@@ -164,7 +167,8 @@ Module boundaries:
 | CKB verification adapters | `src/lib/ckb/{client,eligibility}.ts` | Address canonicalization, UDT balance sums via CKB indexer, Spore ownership via `@ckb-ccc/spore`, exact type-script cell counts, type-script existence/layout inspection |
 | Social verification | `src/lib/social/*` | Discord OAuth2 + member/role API, X OAuth2 PKCE + following API, Telegram bot long-polling + deep-link linking + `getChatMember`, AES-256-GCM token encryption, account linking constraints |
 | Claim management | `src/lib/claims.ts` | Invoice validation, server-side eligibility, atomic slot reservation, payout execution, reconciliation |
-| Fiber payment adapter | `src/lib/fiber/adapter.ts` | Typed wrapper over `FiberSDK`, invoice/status normalization, not-found classification |
+| Try it live demo wallet | `src/lib/demo.ts`, `src/lib/demo-constants.ts`, `src/app/(site)/demo/page.tsx`, `src/app/api/campaigns/[campaign]/demo-{invoice,fund}/route.ts` | Second testnet Fiber node server-side; creates demo claimant invoices and pays own campaign funding invoices (100 CKB cap, authenticated, validated); hosted demo page + one-click UI affordances |
+| Fiber payment adapter | `src/lib/fiber/adapter.ts` | Typed wrapper over `FiberSDK`, invoice/status normalization, not-found classification, main + demo adapters |
 | Wallet integration | `src/components/wallet/WalletProviders.tsx`, `src/lib/auth/*` | CCC connector + test signer, nonce/signature login, HMAC cookie sessions |
 
 ### Fiber usage detail
@@ -211,6 +215,7 @@ If any check is unavailable (CKB indexer down, social provider error/API denial)
 - **Live Fiber test (`npm run fiber:live-test`, 5 checks):** real testnet payments both directions between Node A and Node B, invalid invoice rejection, expired invoice detection, wrong-amount detection, duplicate payment rejection.
 - **Playwright E2E (4 journeys, real testnet):** full creator → funding → copy link → claimant 1 → dashboard update → claimant 2 → limit enforced → third wallet & API bypass rejected → transaction history; cWBTC token-hold campaign with non-holder rejected and holder paid; Spore NFT campaign with live Spore indexer query; allowlist + custom UDT type-script campaign with multi-requirement checklist and a bogus script rejected at creation.
 - **Demo video:** `docs/demo/droplink-demo.mp4` (159.6 s) recorded by `scripts/record-demo.mjs` against **https://droplink-web.onrender.com**, performing a real testnet creator → fund → claimant journey with cWBTC + allowlist requirements; `GET https://droplink-web.onrender.com/api/health` verified `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}` before recording.
+- **Hosted Try it live verification (2026-12-18):** creator campaign via Holder perk template → funding invoice paid with demo wallet → demo test-key sign-in on public claim page → generated demo invoice → **Reward sent** (2 CKB real testnet Fiber payout with payment reference + routing fee); plus the landing page and all screenshots refreshed in the new Ink & Citrus palette with the Social giveaway template and `/demo` page.
 
 Full outputs: [`docs/TEST_RESULTS.md`](TEST_RESULTS.md).
 
@@ -254,7 +259,7 @@ If the hackathon requires disclosure of AI tooling, use/adapt the following:
 | Project summary | This document §1, [`README.md`](../README.md) |
 | Target audience, market research, PMF, acquisition | This document §2 |
 | Team name and members | §3 — **placeholder, to be filled** |
-| Hosted product interface | §4 — **live at <https://droplink-web.onrender.com>** (Render Free web + Railway Free Fiber node + isolated DB schema; runbook in `docs/HOSTING.md`) |
+| Hosted product interface | §4 — **live at <https://droplink-web.onrender.com>** (Try it live: `/demo`) — Render Free web + Railway Free Fiber/demo nodes + isolated DB schema; runbook in `docs/HOSTING.md` |
 | Video demonstration | [`docs/demo/droplink-demo.mp4`](demo/droplink-demo.mp4) (2m 40s, recorded against the hosted URL) + script in §5; public upload URL placeholder |
 | Social provider setup | [`docs/SOCIAL_SETUP.md`](SOCIAL_SETUP.md) |
 | Technical breakdown incl. Fiber usage | §6 + README + source code |

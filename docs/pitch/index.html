@@ -9,20 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --ink: #0b1b2b;
-    --ink-soft: #2f4255;
-    --muted: #5f6f80;
-    --line: #e4e9e6;
-    --surface: #f6f8f7;
-    --brand: #0f7a4f;
-    --brand-dark: #0b5e3d;
-    --brand-soft: #e8f4ee;
-    --brand-tint: #f2f9f5;
-    --warn: #a85a06;
-    --warn-soft: #fdf3e3;
+    --ink: #15161a;
+    --ink-soft: #34363d;
+    --muted: #65676f;
+    --line: #e6e6e0;
+    --surface: #f4f4f0;
+    --brand: #4f6400;
+    --brand-dark: #15161a;
+    --brand-soft: #eaf6c2;
+    --brand-tint: #f4fadf;
+    --warn: #b45309;
+    --warn-soft: #fef3e2;
   }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  html, body { margin: 0; padding: 0; background: #dfe5e2; }
+  html, body { margin: 0; padding: 0; background: #e9e9e3; }
   body { font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
   .deck { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0; }
   .slide {
@@ -31,7 +31,7 @@
   }
   .slide.dark { background: var(--ink); color: #fff; }
   .label { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
-  .dark .label { color: #7fe0b4; }
+  .dark .label { color: #c8f03c; }
   h1 { font-size: 72px; line-height: 1.02; letter-spacing: -0.04em; font-weight: 800; margin: 0; }
   h2 { font-size: 42px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; margin: 10px 0 0; }
   h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 700; margin: 0; }
@@ -43,7 +43,7 @@
   .topline { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.03em; }
   .brand .link { color: var(--brand); }
-  .dark .brand .link { color: #7fe0b4; }
+  .dark .brand .link { color: #c8f03c; }
   .brand .drop { color: var(--ink); }
   .dark .brand .drop { color: #fff; }
   .page-no { font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -55,7 +55,7 @@
   .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .card { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 20px 22px; }
   .card.soft { background: var(--surface); border-color: transparent; }
-  .card.tint { background: var(--brand-tint); border-color: rgba(15,122,79,.2); }
+  .card.tint { background: var(--brand-tint); border-color: rgba(79,100,0,.2); }
   .card .num { font-size: 13px; font-weight: 700; color: var(--brand); letter-spacing: .06em; }
   .card h3 { margin-top: 8px; }
   .card p { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--muted); }
@@ -63,7 +63,7 @@
   .shot { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 44px -24px rgba(11,27,43,.45); background: #fff; }
   .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
   .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
-  .pill.green { border-color: rgba(15,122,79,.22); background: var(--brand-tint); color: var(--brand-dark); }
+  .pill.green { border-color: rgba(79,100,0,.22); background: var(--brand-tint); color: var(--brand-dark); }
   .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
   .stat { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: #fff; }
   .stat .v { font-size: 38px; line-height: 1; font-weight: 800; letter-spacing: -0.035em; }
@@ -92,14 +92,14 @@
   .phase h3 { margin-top: 8px; font-size: 18px; }
   .phase ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
   .big-number-callout { background: var(--ink); color: #fff; border-radius: 18px; padding: 22px 24px; }
-  .big-number-callout .k { color: #7fe0b4; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+  .big-number-callout .k { color: #c8f03c; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
   .big-number-callout .v { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; line-height: 1.05; }
   .big-number-callout p { margin-top: 8px; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.7); }
   .cover { align-items: flex-start; justify-content: center; padding: 72px 80px; background:
-      radial-gradient(circle at 85% 15%, rgba(15,122,79,.35), transparent 32%),
-      radial-gradient(circle at 70% 95%, rgba(88,211,159,.18), transparent 35%), var(--ink); }
+      radial-gradient(circle at 85% 15%, rgba(200,240,60,.24), transparent 32%),
+      radial-gradient(circle at 70% 95%, rgba(91,75,232,.16), transparent 35%), var(--ink); }
   .cover h1 { font-size: 104px; letter-spacing: -0.05em; margin-top: 26px; }
-  .cover h1 .link { color: #7fe0b4; }
+  .cover h1 .link { color: #c8f03c; }
   .cover .tagline { margin-top: 20px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
   .cover .sub { margin-top: 16px; max-width: 760px; font-size: 19px; line-height: 1.5; color: rgba(255,255,255,.7); }
   .cover .meta { margin-top: 36px; display: flex; gap: 10px; flex-wrap: wrap; }
@@ -119,10 +119,10 @@
   <!-- 1. Cover -->
   <section class="slide dark cover">
     <svg class="watermark" width="560" height="560" viewBox="0 0 220 120" fill="none" aria-hidden="true">
-      <path d="M24 60C70 60 78 24 122 24M24 60H110M24 60C70 60 78 96 122 96M122 24C156 24 168 60 200 60M110 60H200M122 96C156 96 168 60 200 60" stroke="#7fe0b4" stroke-width="1.4" opacity=".7"/>
-      <circle cx="24" cy="60" r="8" fill="#7fe0b4"/><circle cx="122" cy="24" r="5" fill="#fff"/><circle cx="110" cy="60" r="6" fill="#58d39f"/><circle cx="122" cy="96" r="5" fill="#fff"/><circle cx="200" cy="60" r="8" fill="#58d39f"/>
+      <path d="M24 60C70 60 78 24 122 24M24 60H110M24 60C70 60 78 96 122 96M122 24C156 24 168 60 200 60M110 60H200M122 96C156 96 168 60 200 60" stroke="#c8f03c" stroke-width="1.4" opacity=".7"/>
+      <circle cx="24" cy="60" r="8" fill="#c8f03c"/><circle cx="122" cy="24" r="5" fill="#fff"/><circle cx="110" cy="60" r="6" fill="#c8f03c"/><circle cx="122" cy="96" r="5" fill="#fff"/><circle cx="200" cy="60" r="8" fill="#c8f03c"/>
     </svg>
-    <div class="brand" style="font-size:22px"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#fff" fill-opacity=".1"/><path d="M18 11L9.6 22.6M18 11V24.2M18 11L26.4 22.6" stroke="#7fe0b4" stroke-width="1.7" stroke-linecap="round"/><circle cx="18" cy="10.2" r="3.4" fill="#7fe0b4"/><circle cx="9" cy="23.2" r="2.35" fill="#fff"/><circle cx="18" cy="24.6" r="2.35" fill="#fff"/><circle cx="27" cy="23.2" r="2.35" fill="#fff"/></svg><span><span class="drop">Drop</span><span class="link">Link</span></span></div>
+    <div class="brand" style="font-size:22px"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#fff" fill-opacity=".1"/><path d="M18 11L9.6 22.6M18 11V24.2M18 11L26.4 22.6" stroke="#c8f03c" stroke-width="1.7" stroke-linecap="round"/><circle cx="18" cy="10.2" r="3.4" fill="#c8f03c"/><circle cx="9" cy="23.2" r="2.35" fill="#fff"/><circle cx="18" cy="24.6" r="2.35" fill="#fff"/><circle cx="27" cy="23.2" r="2.35" fill="#fff"/></svg><span><span class="drop">Drop</span><span class="link">Link</span></span></div>
     <h1>Drop<span class="link">Link</span></h1>
     <div class="tagline">Create. Fund. Share. Distribute.</div>
     <div class="sub">Programmable CKB rewards, paid through Fiber. One funded pool, one shareable link, automated eligibility — and instant payouts with verifiable payment references.</div>
@@ -135,7 +135,7 @@
 
   <!-- 2. Problem -->
   <section class="slide">
-    <div class="topline"><div class="brand"><svg width="28" height="28" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#0B1B2B"/><path d="M18 11L9.6 22.6M18 11V24.2M18 11L26.4 22.6" stroke="#58D39F" stroke-width="1.7" stroke-linecap="round"/><circle cx="18" cy="10.2" r="3.4" fill="#58D39F"/><circle cx="9" cy="23.2" r="2.35" fill="#fff"/><circle cx="18" cy="24.6" r="2.35" fill="#fff"/><circle cx="27" cy="23.2" r="2.35" fill="#fff"/></svg><span><span class="drop">Drop</span><span class="link">Link</span></span></div><span class="page-no">2 / 13</span></div>
+    <div class="topline"><div class="brand"><svg width="28" height="28" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#15161A"/><path d="M18 11L9.6 22.6M18 11V24.2M18 11L26.4 22.6" stroke="#C8F03C" stroke-width="1.7" stroke-linecap="round"/><circle cx="18" cy="10.2" r="3.4" fill="#C8F03C"/><circle cx="9" cy="23.2" r="2.35" fill="#fff"/><circle cx="18" cy="24.6" r="2.35" fill="#fff"/><circle cx="27" cy="23.2" r="2.35" fill="#fff"/></svg><span><span class="drop">Drop</span><span class="link">Link</span></span></div><span class="page-no">2 / 13</span></div>
     <div class="label">The problem</div>
     <h2>Paying many people small rewards<br/>is still unnecessarily painful.</h2>
     <p class="lead" style="margin-top:14px;max-width:950px">CKB and Fiber communities constantly reward testers, holders, hackathon finishers and contributors — usually with small fixed amounts of CKB.</p>
@@ -383,10 +383,10 @@
   <!-- 13. Closing -->
   <section class="slide dark cover" style="justify-content:center">
     <svg class="watermark" width="560" height="560" viewBox="0 0 220 120" fill="none" aria-hidden="true">
-      <path d="M24 60C70 60 78 24 122 24M24 60H110M24 60C70 60 78 96 122 96M122 24C156 24 168 60 200 60M110 60H200M122 96C156 96 168 60 200 60" stroke="#7fe0b4" stroke-width="1.4" opacity=".6"/><circle cx="24" cy="60" r="8" fill="#7fe0b4"/><circle cx="122" cy="24" r="5" fill="#fff"/><circle cx="110" cy="60" r="6" fill="#58d39f"/><circle cx="122" cy="96" r="5" fill="#fff"/><circle cx="200" cy="60" r="8" fill="#58d39f"/>
+      <path d="M24 60C70 60 78 24 122 24M24 60H110M24 60C70 60 78 96 122 96M122 24C156 24 168 60 200 60M110 60H200M122 96C156 96 168 60 200 60" stroke="#c8f03c" stroke-width="1.4" opacity=".6"/><circle cx="24" cy="60" r="8" fill="#c8f03c"/><circle cx="122" cy="24" r="5" fill="#fff"/><circle cx="110" cy="60" r="6" fill="#c8f03c"/><circle cx="122" cy="96" r="5" fill="#fff"/><circle cx="200" cy="60" r="8" fill="#c8f03c"/>
     </svg>
-    <div class="label" style="color:#7fe0b4">DropLink</div>
-    <h1 style="font-size:82px;margin-top:14px">One link.<br/>Every payout<span style="color:#7fe0b4">.</span></h1>
+    <div class="label" style="color:#c8f03c">DropLink</div>
+    <h1 style="font-size:82px;margin-top:14px">One link.<br/>Every payout<span style="color:#c8f03c">.</span></h1>
     <div class="tagline" style="margin-top:24px">Create. Fund. Share. Distribute.</div>
     <div class="sub" style="max-width:680px">For CKB and Fiber communities that want to reward people fairly, automatically, and in seconds.</div>
     <div class="meta"><span class="pill"><span class="dot"></span>Live at droplink-web.onrender.com</span><span class="pill">github.com/ndiuel/droplink</span><span class="pill">Hosted demo video included</span></div>

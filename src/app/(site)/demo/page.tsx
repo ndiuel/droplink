@@ -59,7 +59,7 @@ export default async function DemoPage() {
           className="pointer-events-none absolute inset-x-0 top-0 h-[360px] opacity-60"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 82% 12%, rgba(255,107,61,0.22), transparent 34%), radial-gradient(circle at 62% 0%, rgba(67,56,202,0.16), transparent 38%)",
+              "radial-gradient(circle at 82% 12%, rgba(200,240,60,0.3), transparent 34%), radial-gradient(circle at 62% 0%, rgba(91,75,232,0.12), transparent 38%)",
           }}
           aria-hidden="true"
         />
