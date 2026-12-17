@@ -32,48 +32,67 @@ DropLink is a consumer-facing reward distribution platform on **Nervos CKB** and
 
 ## 2. Target audience, market research, product–market fit and user acquisition
 
-### Target audience
+> Full investor-style analysis: [`docs/BUSINESS_CASE.md`](BUSINESS_CASE.md).
 
-| Segment | Why they need DropLink |
+**One-line pitch:** DropLink is the simplest way for CKB and Fiber communities to pay many people small rewards — fund one pool, share one link, let automated eligibility decide who qualifies, and let Fiber pay each claimant in seconds with a verifiable payment reference.
+
+### Beachhead audience
+
+**CKB/Fiber ecosystem projects and communities** running testnet incentives, token/Spore holder perks, hackathons/quests and contributor micro-rewards.
+
+- They already hold CKB, UDTs and Spore NFTs — the assets DropLink verifies automatically.
+- They are concentrated in accessible channels (Nervos Talk, CKB/Fiber Discord & Telegram, Build on CKB, CKBoost, Fiber Spark Program) and already use testnet CKB.
+- They have an immediate recurring need: reward testers, holders, event participants and contributors with small amounts of CKB.
+- Ecosystem activity is real: the previous Fiber infrastructure hackathon drew ~100 participants and 66 submissions; the current product hackathon adds more builders — each is a potential campaign creator or design partner.
+
+**Economic buyer:** community/DevRel/marketing lead, hackathon or ecosystem program manager, DAO steward. **Operator:** community manager creating campaigns. **End user:** community member claiming a fast, fair, low-friction reward.
+
+**Expansion:** other CKB communities and DAOs, creators/KOLs, then wallets, quest platforms and dApps that embed DropLink as a CKB/Fiber payout rail via API. Fiber's expansion to stablecoin/RGB++ assets broadens the same product to multi-asset payouts.
+
+### Market research (qualitative, from the build)
+
+- **Quest/loyalty platforms** (Galxe, Zealy, Layer3, QuestN…) prove demand for link-based campaigns and automated rules, but are EVM-centric, often point-based/manual for payouts, and require gas on the payout chain.
+- **On-chain distribution tools** (batch senders, Disperse-style tools, Merkle airdrops) require known addresses or claim contracts and pay per-recipient on-chain costs; they do not verify social/on-chain eligibility mixes or provide a consumer claim-link experience.
+- **Fiber-ecosystem neighbours** validate the rail but do different jobs: **Fiber Link** is Discourse tipping + creator withdrawal dashboard (many optional payers → one creator, variable amounts); **FiberPass** is known-recipient B2B disbursement via magic links; **ShareCut** is merchant referral commissions; **fiber-paylink** is merchant checkout; **FiberTap** is website tipping. None is a public claim-link campaign with a funded pool, automated multi-rule eligibility, slot caps and per-claimant invoice payouts.
+- **Gap:** no native, link-first reward distribution product for CKB/Fiber communities. DropLink's wedge is payout reliability + unified eligibility + consumer UX.
+
+### Value proposition
+
+| Stakeholder | Value |
 | --- | --- |
-| **CKB / Fiber ecosystem projects** | Testnet incentive campaigns, bug-bounty micro-rewards, community beta rewards, NFT/token-holder perks — they already hold CKB/UDTs and want to showcase Fiber payments. |
-| **DAOs and token communities** | Pay small, verifiable rewards to holders/contributors without spreadsheets or manual multisig transfers. |
-| **Hackathon and event organizers** | Distribute participation or bounty rewards to many wallets with one link and a clear payment ledger. |
-| **Creators / KOLs / educators** | Run transparent CKB reward drops for quizzes, tutorials and community challenges. |
-| **Wallets and dApps (future B2B)** | Embed "reward drop" links or use DropLink's payout rails via API/SDK. |
-
-### Market context and qualitative research
-
-- **Quest/giveaway platforms** (Galxe, Zealy, Layer3-style products) validate demand for link-based campaigns and automated eligibility, but their crypto payouts are typically manual, batched, or require users to hold gas on the payout chain — and none are native to CKB/Fiber.
-- **CKB's UX gap:** CKB addresses (`ckt1…`/`ckb1…`) and cell model are unfamiliar to newcomers; asking a community manager to collect addresses and send CKB manually is slow and creates a visible on-chain trail of dozens of individual transfers. Fiber's off-chain payment channels make frequent, small payouts practical.
-- **Ecosystem timing:** Fiber testnet v0.10.x provides invoice/payment RPCs, public relays, and public-node channels; CCC provides browser wallet connectors and typed CKB primitives. This makes a functional end-to-end payout product possible now, while mainnet-ready tooling is still maturing.
-- **Trust expectations:** In a hackathon/MVP context users accept managed funds when it is disclosed clearly; for production, escrow or non-custodial funding is the main trust barrier to solve.
-
-> These are qualitative findings from product analysis during the build, not statistically validated survey results. Before/after mainnet launch, run structured interviews with 10–15 CKB/Fiber project teams and measure willingness to use managed funds vs. escrow.
+| Creator / community operator | One funded invoice, one shareable link, hard budget cap (reward × slots), automatic expiry, no address collection or manual approvals, live ledger with Fiber payment references |
+| Claimant | No address to hand over, no gas, no signup — sign a free message, pass automatic checks, submit a Fiber invoice, get paid in seconds |
+| Ecosystem (CKB/Fiber) | Real end-to-end Fiber payment usage, transparent verification and a reusable payout primitive for wallets/dApps |
 
 ### Product–market fit
 
-**Core value proposition:** *One link, funded pool, automatic on-chain eligibility, instant Fiber payouts, verifiable payment references.*
+**North Star metric:** CKB successfully distributed through completed claims per month.
 
-**PMF signals to validate:**
-- Time from campaign creation to first paid claimant (< 5 minutes in our E2E test)
-- % of created campaigns that get funded
-- Claim completion rate (claims completed / claim forms opened)
-- Repeat usage by creators (second campaign created)
-- Support requests per campaign (target: near zero thanks to automatic eligibility and clear states)
+**What we already know from building/testing on real testnet:** funding payment → campaign activation works with real Fiber invoices; eligible claimants receive exact rewards over Fiber with confirmation; full creator→claim flow takes minutes; payout routing cost is ~0.0015–0.002 CKB (negligible for small rewards); eligibility checks work across any UDT type script, Spore NFTs, allowlists and social accounts; edge cases (wrong amount, expired/reused invoice, concurrent last-slot races, payment failure/pending/timeout) are handled safely.
 
-**Why now / why CKB + Fiber:** CKB gives low-fee, programmable on-chain data for eligibility; Fiber gives near-instant, low-fee off-chain payouts that make small rewards economically viable. DropLink is a concrete consumer use case that exercises Fiber's invoice and payment flows beyond transfers.
+**What must be validated with users (30/60/90-day targets, hypotheses not claims):**
+- 10+ real design-partner campaigns; ≥ 80% funding conversion after campaign creation.
+- 100+ verified claimants paid over Fiber; ≥ 90% claim completion once eligible.
+- Median link-open → payout < 2 minutes.
+- 3+ creators run a second campaign within 60 days.
+- 2+ ecosystem partners embed a DropLink link/API in a program or quest.
+
+### Business model (planned; free during testnet/beta)
+
+1. **Creator/community SaaS** — free tier (limited active campaigns/volume, DropLink branding); Pro (~$19–49/month equivalent) for more campaigns, custom branding, API/webhooks, exports, priority reconciliation.
+2. **Managed-pool fee after escrow/mainnet** — small fee (e.g., 1–2%, min/max) on funded pools when real-value payouts are enabled; never on testnet.
+3. **API / white-label** — usage-based pricing for wallets, quest platforms and DAOs embedding DropLink payouts.
+4. Primary costs are hosting (web + Postgres + Fiber node with persistent disk), RPC and support; Fiber makes per-payout marginal cost negligible. Full unit-economics framework in [`docs/BUSINESS_CASE.md`](BUSINESS_CASE.md).
 
 ### User acquisition strategy
 
-1. **Ecosystem-first pilots:** Onboard 3–5 CKB/Fiber testnet projects (wallets, NFT communities, hackathon teams) as design partners; run their community rewards through DropLink and publish the campaign links as live case studies.
-2. **Hackathon & quest channels:** Partner with CKB/Fiber hackathons and CKBoost-style quest programs to distribute participation rewards via DropLink; include a "Create a Drop" template link.
-3. **Community content:** Short walkthrough clips (create → fund → share → claim in under 3 minutes) on X/Twitter, CKB Talk forum and Nervos Discord; publish campaign recaps with Fiber payment references.
-4. **In-product virality:** Every campaign page carries "Create your own drop"; creators naturally share links with their communities (each claimant sees the product).
-5. **Developer funnel:** Publish the open-source repo, API docs and a TypeScript SDK later; offer a hosted "payout link" API for wallets and dApps.
-6. **Incentives:** Zero platform fee during testnet/beta; optional verified-creator badge in later versions.
+1. **Ecosystem-first pilots:** recruit 3–5 CKB/Fiber projects/communities as design partners; white-glove setup; publish case studies with real payment references.
+2. **Be where builders are:** Build on CKB Telegram, Nervos Talk, CKB/Fiber Discord/X, CKBoost quests, hackathons, Spark Program and DevRel channels; share short demo clips and a “run a testnet incentive with DropLink” guide.
+3. **Product-led loop:** every public claim page carries “Create your own drop”; creators naturally share campaign links with their communities (claimants become the next creators).
+4. **Co-marketing/partnerships:** hackathon/quest organizers, wallet teams and DAO tooling; offer DropLink as the CKB/Fiber payout rail.
+5. **Developer funnel (later):** public API, webhooks, SDK, templates and integration bounties.
 
-**Metrics to track:** campaigns created, funding conversion, unique claimants, payout success rate, median time-to-payout, reconciliation incidents, returning creators.
+**Funnel metrics:** campaign creation → funded rate; link open → sign-in → eligible → invoice submitted → paid; drop-off per eligibility requirement; failure/reconciliation rate; repeat creator rate; support time per campaign.
 
 ---
 
@@ -194,23 +213,24 @@ Full outputs: [`docs/TEST_RESULTS.md`](TEST_RESULTS.md).
 
 ## 7. Future roadmap and go-to-market strategy
 
+> Expanded business case, competition, unit economics, risks and 90-day validation plan: [`docs/BUSINESS_CASE.md`](BUSINESS_CASE.md).
+
 ### Roadmap
 
 | Phase | Focus | Key items |
 | --- | --- | --- |
-| **Now — testnet MVP** | Validate the core loop | Current DropLink build: CKB testnet + Fiber testnet, application-managed funding, composable eligibility (any UDT via type script, Spore & generic NFTs, allowlists, Discord/Telegram/X with free APIs), dashboard/ledger, test suite + demo video |
-| **Next 1–3 months** | Trust & mainnet readiness | Non-custodial / escrow funding options (e.g., on-chain or Fiber hold-invoice/LSP-assisted flows), refund of unclaimed funds after expiry, mainnet currency/node/script configuration, UDT reward payouts, live provider credentials & public deployment for Discord/Telegram/X, wallet-signed campaign edits/cancel, rate limiting & audit logging, scheduled reconciliation worker |
-| **3–6 months** | Distribution & integrations | Public REST API + TypeScript SDK for wallets/dApps, campaign templates, embeddable claim widget, webhooks (claim paid / campaign completed), creator profiles, optional whitelist/allowlist via signed credentials, exportable CSV ledger for accounting |
-| **6–12 months** | Scale & ecosystem | Hosted LSP integration for wallets without channels, multi-node payout liquidity management, fiat on-ramp/off-ramp partnerships for non-crypto-native communities, DAO/treasury integrations, mobile-friendly PWA, compliance and terms for production use |
+| **Now — testnet MVP** | Validate the core loop | Working DropLink build: CKB testnet + Fiber testnet, application-managed funding, composable eligibility (any UDT via type script, Spore & generic NFTs, allowlists, Discord/Telegram/X with free APIs), dashboard/ledger, 103 automated tests + 4 live E2E journeys, narrated demo video |
+| **Next 1–3 months** | Design partners & trust | 3–5 design-partner campaigns with real payment references; hosted public demo (Render blueprint ready); live social provider credentials; non-custodial/escrow funding design + refunds for unclaimed pools; wallet-signed campaign edits/cancel; rate limiting/audit logging; cron reconciliation |
+| **3–6 months** | Mainnet & self-serve beta | Mainnet currency/node/script readiness and audit; UDT/stablecoin reward payouts (RUSD/RGB++); self-serve onboarding; free + Pro plans; public API/webhooks/SDK for wallets and quest platforms; CSV export |
+| **6–12 months** | Scale & ecosystem | Spark/incubation support; white-label payout rail integrations; multi-node payout liquidity + monitoring; hosted LSP integration for wallets without channels; regional/community expansion; sponsored campaigns and deeper analytics for operators |
 
-### Go-to-market strategy
+### Go-to-market
 
-- **Phase 1 (testnet/beta):** design partners among CKB/Fiber ecosystem projects and hackathon teams; free during beta; publish case studies and demo video; collect feedback on trust concerns (managed vs escrow).
-- **Phase 2 (mainnet launch):** launch with escrow/non-custodial option as the headline trust feature; target CKB token communities, NFT projects and quest platforms; developer API waitlist.
-- **Phase 3 (growth):** wallet and dApp integrations (payout links as a primitive), co-marketing with Fiber ecosystem infrastructure, tiered paid plans (platform fee or premium features such as API/webhooks/custom branding) while keeping small community drops free.
-- **Positioning:** "The simplest way to pay many people on CKB" — native CKB rewards, Fiber-speed payouts, on-chain eligibility, clear payment references. Not just a giveaway tool: programmable reward distribution for communities, DAOs, hackathons and apps.
-
----
+- **Phase 1 (testnet/beta, now):** design partners in CKB/Fiber ecosystem; free during beta; hands-on onboarding; case studies with real Fiber references; hackathon/quest co-marketing; short demo videos + full walkthrough.
+- **Phase 2 (mainnet launch):** lead with escrow/non-custodial funding as the trust feature; target CKB token communities, Spore/NFT projects, DAOs and quest platforms; launch free tier + Pro subscription; API waitlist.
+- **Phase 3 (growth):** API/white-label integrations with wallets, quest platforms and DAOs; partner co-marketing with Fiber infrastructure; paid tiers for SaaS/API while keeping small community drops free.
+- **Positioning:** “The payout link for CKB communities and Fiber builders” — one funded pool, one link, automated eligibility, Fiber-speed payouts with verifiable references. Not just a giveaway tool: programmable reward distribution for communities, DAOs, hackathons and apps.
+- **Acquisition channels:** founder/operator-led community engagement, public claim-page viral loop (“Create your own drop”), ecosystem partnership campaigns, demo content, docs/templates and developer integrations.
 
 ## 8. AI allowance claim
 

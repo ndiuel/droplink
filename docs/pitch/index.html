@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DropLink — Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0b1b2b;
+    --ink-soft: #2f4255;
+    --muted: #5f6f80;
+    --line: #e4e9e6;
+    --surface: #f6f8f7;
+    --brand: #0f7a4f;
+    --brand-dark: #0b5e3d;
+    --brand-soft: #e8f4ee;
+    --brand-tint: #f2f9f5;
+    --warn: #a85a06;
+    --warn-soft: #fdf3e3;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; background: #dfe5e2; }
+  body { font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0; }
+  .slide {
+    position: relative; width: 1280px; height: 720px; overflow: hidden; background: #fff;
+    padding: 56px 64px; display: flex; flex-direction: column;
+  }
+  .slide.dark { background: var(--ink); color: #fff; }
+  .label { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+  .dark .label { color: #7fe0b4; }
+  h1 { font-size: 72px; line-height: 1.02; letter-spacing: -0.04em; font-weight: 800; margin: 0; }
+  h2 { font-size: 42px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; margin: 10px 0 0; }
+  h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 700; margin: 0; }
+  p { margin: 0; }
+  .lead { font-size: 20px; line-height: 1.45; color: var(--ink-soft); }
+  .dark .lead { color: rgba(255,255,255,.72); }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; line-height: 1.45; }
+  .topline { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.03em; }
+  .brand .link { color: var(--brand); }
+  .dark .brand .link { color: #7fe0b4; }
+  .brand .drop { color: var(--ink); }
+  .dark .brand .drop { color: #fff; }
+  .page-no { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .dark .page-no { color: rgba(255,255,255,.5); }
+  .footer { margin-top: auto; padding-top: 14px; font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; }
+  .dark .footer { color: rgba(255,255,255,.45); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 20px 22px; }
+  .card.soft { background: var(--surface); border-color: transparent; }
+  .card.tint { background: var(--brand-tint); border-color: rgba(15,122,79,.2); }
+  .card .num { font-size: 13px; font-weight: 700; color: var(--brand); letter-spacing: .06em; }
+  .card h3 { margin-top: 8px; }
+  .card p { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .icon { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: var(--brand-soft); color: var(--brand-dark); font-weight: 800; font-size: 17px; margin-bottom: 14px; }
+  .shot { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 44px -24px rgba(11,27,43,.45); background: #fff; }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .pill.green { border-color: rgba(15,122,79,.22); background: var(--brand-tint); color: var(--brand-dark); }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+  .stat { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: #fff; }
+  .stat .v { font-size: 38px; line-height: 1; font-weight: 800; letter-spacing: -0.035em; }
+  .stat .l { margin-top: 7px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.4; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; padding: 0 12px 10px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:last-child, th:last-child { padding-right: 0; }
+  tr.us td { background: var(--brand-tint); }
+  tr.us td:first-child { font-weight: 700; color: var(--brand-dark); border-radius: 10px 0 0 10px; padding-left: 10px; }
+  tr.us td:last-child { border-radius: 0 10px 10px 0; padding-right: 10px; }
+  .flow { display: flex; align-items: stretch; gap: 10px; margin-top: 16px; }
+  .flow .box { flex: 1; border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #fff; }
+  .flow .box .k { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+  .flow .box h3 { margin-top: 8px; font-size: 16px; }
+  .flow .box p { margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+  .flow .arrow { align-self: center; font-size: 22px; color: var(--brand); font-weight: 700; }
+  .checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+  .checklist li { display: flex; gap: 10px; font-size: 16px; line-height: 1.4; color: var(--ink-soft); }
+  .checklist li::before { content: "✓"; flex: 0 0 21px; height: 21px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-dark); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .quote { font-size: 26px; line-height: 1.35; letter-spacing: -0.02em; font-weight: 700; color: var(--ink); }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 6px; }
+  .phase { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: #fff; }
+  .phase .when { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--brand); }
+  .phase h3 { margin-top: 8px; font-size: 18px; }
+  .phase ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+  .big-number-callout { background: var(--ink); color: #fff; border-radius: 18px; padding: 22px 24px; }
+  .big-number-callout .k { color: #7fe0b4; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+  .big-number-callout .v { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; line-height: 1.05; }
+  .big-number-callout p { margin-top: 8px; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.7); }
+  .cover { align-items: flex-start; justify-content: center; padding: 72px 80px; background:
+      radial-gradient(circle at 85% 15%, rgba(15,122,79,.35), transparent 32%),
+      radial-gradient(circle at 70% 95%, rgba(88,211,159,.18), transparent 35%), var(--ink); }
+  .cover h1 { font-size: 104px; letter-spacing: -0.05em; margin-top: 26px; }
+  .cover h1 .link { color: #7fe0b4; }
+  .cover .tagline { margin-top: 20px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+  .cover .sub { margin-top: 16px; max-width: 760px; font-size: 19px; line-height: 1.5; color: rgba(255,255,255,.7); }
+  .cover .meta { margin-top: 36px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .cover .meta .pill { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.15); color: rgba(255,255,255,.85); }
+  .watermark { position: absolute; right: -80px; bottom: -90px; opacity: .35; }
+  @media print {
+    html, body { background: #fff; }
+    .deck { display: block; padding: 0; gap: 0; }
+    .slide { page-break-after: always; break-after: page; margin: 0; }
+  }
+  @page { size: 1280px 720px; margin: 0; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- 1. Cover -->
+  <section class="slide dark cover">
+    <svg class="watermark" width="560" height="560" viewBox="0 0 220 120" fill="none" aria-hidden="true">
+      <path d="M24 60C70 60 78 24 122 24M24 60H110M24 60C70 60 78 96 122 96M122 24C156 24 168 60 200 60M110 60H200M122 96C156 96 168 60 200 60" stroke="#7fe0b4" stroke-width="1.4" opacity=".7"/>
+      <circle cx="24" cy="60" r="8" fill="#7fe0b4"/><circle cx="122" cy="24" r="5" fill="#fff"/><circle cx="110" cy="60" r="6" fill="#58d39f"/><circle cx="122" cy="96" r="5" fill="#fff"/><circle cx="200" cy="60" r="8" fill="#58d39f"/>
+    </svg>
+    <div class="brand" style="font-size:22px"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#fff" fill-opacity=".1"/><path d="M18 11L9.6 22.6M18 11V24.2M18 11L26.4 22.6" stroke="#7fe0b4" stroke-width="1.7" stroke-linecap="round"/><circle cx="18" cy="10.2" r="3.4" fill="#7fe0b4"/><circle cx="9" cy="23.2" r="2.35" fill="#fff"/><circle cx="18" cy="24.6" r="2.35" fill="#fff"/><circle cx="27" cy="23.2" r="2.35" fill="#fff"/></svg><span><span class="drop">Drop</span><span class="link">Link</span></span></div>
+    <h1>Drop<span class="link">Link</span></h1>
+    <div class="tagline">Create. Fund. Share. Distribute.</div>
+    <div class="sub">Programmable CKB rewards, paid through Fiber. One funded pool, one shareable link, automated eligibility — and instant payouts with verifiable payment references.</div>
+    <div class="meta">
+      <span class="pill"><span class="dot"></span> Working MVP on CKB + Fiber testnet</span>
+      <span class="pill">Show Me the Use Case · Fiber Network Product Hackathon 2026</span>
+    </div>
+    <div class="footer" style="width:100%"><span>Live hosted demo + video walkthrough included in the submission</span><span>1 / 13</span></div>
+  </section>
+
+  <!-- 2. Problem -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><svg width="28" height="28" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#0B1B2B"/><path d="M18 11L9.6 22.6M18 11V24.2M18 11L26.4 22.6" stroke="#58D39F" stroke-width="1.7" stroke-linecap="round"/><circle cx="18" cy="10.2" r="3.4" fill="#58D39F"/><circle cx="9" cy="23.2" r="2.35" fill="#fff"/><circle cx="18" cy="24.6" r="2.35" fill="#fff"/><circle cx="27" cy="23.2" r="2.35" fill="#fff"/></svg><span><span class="drop">Drop</span><span class="link">Link</span></span></div><span class="page-no">2 / 13</span></div>
+    <div class="label">The problem</div>
+    <h2>Paying many people small rewards<br/>is still unnecessarily painful.</h2>
+    <p class="lead" style="margin-top:14px;max-width:950px">CKB and Fiber communities constantly reward testers, holders, hackathon finishers and contributors — usually with small fixed amounts of CKB.</p>
+    <div class="grid4" style="margin-top:30px">
+      <div class="card soft"><div class="icon">1</div><h3>Collect addresses</h3><p>Chase claimants for wallet addresses, format them, and keep a spreadsheet in sync.</p></div>
+      <div class="card soft"><div class="icon">2</div><h3>Approve by hand</h3><p>Screenshots, “did they join?”, “do they hold the token?” — manual checks do not scale and invite fraud.</p></div>
+      <div class="card soft"><div class="icon">3</div><h3>Send one by one</h3><p>Dozens of tiny on-chain transfers mean fees, confirmations, and operational mistakes for every claimant.</p></div>
+      <div class="card soft"><div class="icon">4</div><h3>Reconcile later</h3><p>Who was paid? Which tx? Who failed? Records end up across spreadsheets and wallet history.</p></div>
+    </div>
+    <div class="flow" style="margin-top:28px">
+      <div class="box"><div class="k">Quest platforms</div><p style="margin-top:0">Built for EVM quests, points and manual payouts — not native CKB assets or Fiber invoices.</p></div>
+      <div class="box"><div class="k">Batch senders &amp; airdrops</div><p style="margin-top:0">Need a known address list or a Merkle claim contract; no social + on-chain eligibility mix.</p></div>
+      <div class="box tint"><div class="k">DropLink</div><p style="margin-top:0;color:var(--ink-soft)">One funded pool → one link → automatic eligibility → Fiber payout to each claimant's own invoice.</p></div>
+    </div>
+    <div class="footer"><span>DropLink — Create. Fund. Share. Distribute.</span><span>Fiber Network Product Hackathon · 2026</span></div>
+  </section>
+
+  <!-- 3. Solution -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">3 / 13</span></div>
+    <div class="label">The product</div>
+    <h2>One funded pool. One link.<br/>Fiber pays every eligible claimant.</h2>
+    <div class="flow" style="margin-top:26px">
+      <div class="box"><div class="k">01 · Create &amp; fund</div><h3>Creator sets the rules</h3><p>Reward per claimant, max slots, expiry and eligibility. Total pool is calculated automatically and funded with one single-use Fiber invoice.</p></div>
+      <div class="arrow">→</div>
+      <div class="box"><div class="k">02 · Share</div><h3>One public claim link</h3><p>Claimants sign in with a CKB wallet and see live slots, expiry and a per-requirement eligibility checklist.</p></div>
+      <div class="arrow">→</div>
+      <div class="box"><div class="k">03 · Verify</div><h3>Automated eligibility</h3><p>Any UDT via type script, Spore/generic NFTs, wallet allowlists, Discord / Telegram / X — verified server-side.</p></div>
+      <div class="arrow">→</div>
+      <div class="box tint"><div class="k">04 · Pay over Fiber</div><h3>Claimant submits invoice</h3><p>DropLink validates exact amount, asset, expiry and reuse, reserves a slot atomically, pays through Fiber and records the reference.</p></div>
+    </div>
+    <div class="grid3" style="margin-top:26px">
+      <div class="card tint"><h3 style="margin-top:0">Safe by design</h3><p>Row-locked slot reservation · one claim per wallet · invoice reuse prevention · failure releases slot · pending/timeout reconciles, never blind resends</p></div>
+      <div class="card"><h3 style="margin-top:0">Built for non-technical operators</h3><p>A community manager can launch a campaign and share a link in minutes — no addresses, no scripts, no node commands.</p></div>
+      <div class="card"><h3 style="margin-top:0">Honest by default</h3><p>Application-managed funds are clearly disclosed in the product; test wallet is testnet-only; unsupported rules are unavailable, never fake.</p></div>
+    </div>
+    <div class="footer"><span>DropLink — Create. Fund. Share. Distribute.</span><span>3 / 13</span></div>
+  </section>
+
+  <!-- 4. Product screenshots -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">4 / 13</span></div>
+    <div class="label">Product</div>
+    <h2>Built like a fintech product, not a crypto dashboard.</h2>
+    <div class="grid2" style="margin-top:22px;align-items:start">
+      <div>
+        <div class="shot" style="height:470px"><img src="../screenshots/create-campaign-desktop.png" alt="Create campaign with eligibility requirements" /></div>
+        <p class="small muted" style="margin-top:10px"><strong style="color:var(--ink)">Campaign builder:</strong> live total calculation and composable eligibility — token balance, NFT/Spore, allowlist and social rules (shown disabled when not configured).</p>
+      </div>
+      <div>
+        <div class="shot" style="height:470px"><img src="../screenshots/claim-checklist-desktop.png" alt="Claim page with eligibility checklist" /></div>
+        <p class="small muted" style="margin-top:10px"><strong style="color:var(--ink)">Public claim page:</strong> mobile-first, live per-requirement checklist with observed vs required values, wallet sign-in, Fiber invoice submission and status.</p>
+      </div>
+    </div>
+    <div class="footer"><span>More screenshots: dashboard, funding, campaign detail, transactions in docs/screenshots</span><span>4 / 13</span></div>
+  </section>
+
+  <!-- 5. Eligibility -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">5 / 13</span></div>
+    <div class="label">Eligibility engine</div>
+    <h2>Programmable rules, verified automatically.</h2>
+    <div class="grid3" style="margin-top:24px">
+      <div class="card"><h3 style="margin-top:0">Any CKB token (UDT)</h3><p>Preset or custom type script: code hash / hash type / args, symbol, decimals. On-chain layout validated at creation; balance summed live from the CKB indexer. No hardcoded allowlist.</p></div>
+      <div class="card"><h3 style="margin-top:0">NFTs &amp; Spore</h3><p>Hold any Spore, a Spore from a cluster, or ≥ N cells matching a collection's exact type script. Spore via the official @ckb-ccc/spore SDK.</p></div>
+      <div class="card"><h3 style="margin-top:0">Wallet allowlist</h3><p>Paste addresses (legacy + full formats canonicalize to the same wallet). Only lock-script hashes are stored. Up to 5,000 unique wallets.</p></div>
+      <div class="card"><h3 style="margin-top:0">Discord member / role</h3><p>Free OAuth2 with identify + guilds.members.read. No bot required. Membership and required role checked at claim time.</p></div>
+      <div class="card"><h3 style="margin-top:0">Telegram member</h3><p>Deep-link /start token via Bot API long polling (no public webhook) + getChatMember. Bot-admin validated when the campaign is saved.</p></div>
+      <div class="card"><h3 style="margin-top:0">X account / follow</h3><p>OAuth2 + PKCE account linking. Follow rule uses follows.read where the X API tier permits; clearly reports unavailable otherwise.</p></div>
+    </div>
+    <div class="grid2" style="margin-top:22px;align-items:center">
+      <div class="big-number-callout"><div class="k">AND semantics</div><div class="v">Combine up to 6 rules</div><p>Every requirement must pass. The claim page shows eligible / not met / action needed / unavailable per rule — no screenshots or manual approval. Unavailable checks fail closed with no claim or payout created.</p></div>
+      <div class="card soft" style="height:100%"><h3 style="margin-top:0">Verified from the source of truth</h3><ul class="checklist" style="margin-top:12px"><li>Balances and NFTs read live from CKB indexer / Spore — never frontend data</li><li>One social account can link to only one wallet; tokens encrypted at rest</li><li>Legacy and full CKB address formats treated as the same wallet</li></ul></div>
+    </div>
+    <div class="footer"><span>Live-tested on testnet: custom UDT script, cWBTC hold, Spore hold, allowlist, multi-rule AND</span><span>5 / 13</span></div>
+  </section>
+
+  <!-- 6. Why Fiber -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">6 / 13</span></div>
+    <div class="label">Why Fiber + CKB</div>
+    <h2>Fiber is the payout rail. CKB is the truth layer.</h2>
+    <div style="margin-top:24px;display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:start">
+      <div>
+        <div class="flow" style="margin-top:0;flex-direction:column">
+          <div class="box" style="display:flex;gap:14px;align-items:flex-start"><div class="icon" style="margin:0">1</div><div><h3>Funding: single-use Fiber invoice → verified</h3><p>DropLink's node creates one invoice for the exact pool (reward × slots). The campaign flips to Funded only when get_invoice reports Paid/Received.</p></div></div>
+          <div class="box" style="display:flex;gap:14px;align-items:flex-start"><div class="icon" style="margin:0">2</div><div><h3>Claimant invoice: exact amount, asset, expiry</h3><p>parse_invoice rejects invalid, expired, wrong-amount, non-Fibt, UDT or already-used invoices before a slot is reserved.</p></div></div>
+          <div class="box" style="display:flex;gap:14px;align-items:flex-start"><div class="icon" style="margin:0">3</div><div><h3>Payout: send once, confirm with get_payment</h3><p>Success → Completed with fee recorded. Failed → slot released. Inflight/timeout/outage → Payment pending, reconciled with the node — never blindly resent.</p></div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="stat"><div class="v">~0.0015–0.002 CKB</div><div class="l">Observed Fiber routing cost per reward payout on testnet — small rewards stay economical</div></div>
+        <div class="stat"><div class="v">Seconds, not blocks</div><div class="l">Off-chain Fiber payments settle immediately; claimants need no gas and no address handover</div></div>
+        <div class="card tint"><h3 style="margin-top:0">Why not on-chain transfers?</h3><p>Paying 100 claimants individually means 100 transactions, fees, cell management and confirmation delays. Fiber turns it into one funding payment and fast invoice payouts.</p></div>
+      </div>
+    </div>
+    <div class="footer"><span>Official @ckb-ccc/fiber SDK · Fiber node v0.10.1 testnet · public relay routing</span><span>6 / 13</span></div>
+  </section>
+
+  <!-- 7. Evidence / built & tested -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">7 / 13</span></div>
+    <div class="label">What is working today</div>
+    <h2>A real product, proven on real testnet payments.</h2>
+    <div class="grid4" style="margin-top:22px">
+      <div class="stat"><div class="v">103</div><div class="l">Automated tests passing (unit, integration, security, social, concurrency, reconciliation)</div></div>
+      <div class="stat"><div class="v">4 / 4</div><div class="l">Playwright end-to-end journeys on real CKB + Fiber testnet</div></div>
+      <div class="stat"><div class="v">5 / 5</div><div class="l">Live Fiber testnet checks: funding payment, reward payout, invalid/expired/wrong-amount invoices, duplicate payment rejection</div></div>
+      <div class="stat"><div class="v">0</div><div class="l">Mocked payment flows in the E2E product journey — real Fiber invoices, channels and payments</div></div>
+    </div>
+    <div class="grid2" style="margin-top:22px;align-items:start">
+      <div>
+        <div class="shot" style="height:268px"><img src="../screenshots/campaign-completed-desktop.png" alt="Campaign detail with claims and payment ledger" /></div>
+      </div>
+      <div>
+        <h3 style="font-size:19px">Tested where money moves</h3>
+        <ul class="checklist" style="margin-top:12px;gap:8px">
+          <li style="font-size:14.5px">10 concurrent claimants for 3 slots → exactly 3 paid, 7 rejected</li>
+          <li style="font-size:14.5px">Same wallet twice → Already claimed; same invoice twice → Invoice already used</li>
+          <li style="font-size:14.5px">Failed/rejected payout releases the slot; retry with fresh invoice succeeds</li>
+          <li style="font-size:14.5px">Timeout with payment landed → completed via reconciliation, sendPayment called once</li>
+          <li style="font-size:14.5px">Direct API bypasses, forged eligibility fields, and unauthorized wallet actions rejected</li>
+          <li style="font-size:14.5px">Wrong amount / expired / malformed / UDT invoices rejected before reservation</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>Details: docs/TEST_RESULTS.md · live demo video included in submission</span><span>7 / 13</span></div>
+  </section>
+
+  <!-- 8. Market & beachhead -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">8 / 13</span></div>
+    <div class="label">Market &amp; beachhead</div>
+    <h2>Start where the assets and demand already are.</h2>
+    <div class="grid2" style="margin-top:22px;align-items:start">
+      <div>
+        <div class="card tint"><h3 style="margin-top:0">Beachhead: CKB / Fiber ecosystem projects &amp; communities</h3><p style="color:var(--ink-soft)">Testnet incentives, token/Spore holder perks, hackathon &amp; quest rewards, contributor micro-grants.</p></div>
+        <ul class="checklist" style="margin-top:16px">
+          <li>Already hold CKB, UDTs and Spore NFTs — the assets DropLink verifies</li>
+          <li>Concentrated in accessible channels: Build on CKB, Nervos Talk, Discord/X, CKBoost, Fiber Spark</li>
+          <li>Recurring need with real budget: reward testers, holders and contributors in CKB</li>
+          <li>Ecosystem signal: prior Fiber infrastructure hackathon ≈ 100 participants and 66 submissions; the product hackathon adds more builders</li>
+        </ul>
+      </div>
+      <div>
+        <div class="flow" style="margin-top:0;flex-direction:column">
+          <div class="box"><div class="k">Who pays</div><h3>Community lead · DevRel · program manager · DAO steward</h3><p>Needs budget caps, predictable operations, and proof of payment.</p></div>
+          <div class="box"><div class="k">Who operates</div><h3>Community / growth contributor</h3><p>Creates a campaign and shares the link — no wallet wrangling.</p></div>
+          <div class="box"><div class="k">Who claims</div><h3>Community members &amp; testers</h3><p>No gas, no address sharing — sign a free message, submit a Fiber invoice, get paid.</p></div>
+        </div>
+        <div class="card soft" style="margin-top:16px"><h3 style="margin-top:0">Expansion</h3><p>Other CKB communities &amp; DAOs → creators/KOLs → wallets, quest platforms and dApps embedding DropLink as the CKB/Fiber payout rail via API. Fiber's stablecoin/RGB++ roadmap expands the same product to multi-asset rewards.</p></div>
+      </div>
+    </div>
+    <div class="footer"><span>North Star: CKB successfully distributed through completed claims per month</span><span>8 / 13</span></div>
+  </section>
+
+  <!-- 9. Competition -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">9 / 13</span></div>
+    <div class="label">Competition</div>
+    <h2>Different job from tipping, checkout and quest tools.</h2>
+    <table style="margin-top:18px">
+      <thead><tr><th style="width:190px">Alternative</th><th>What it does</th><th>Why DropLink is different</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Manual transfers / spreadsheets</strong></td><td>Collect addresses, send individually, approve manually</td><td>One link, automated eligibility, instant payouts, ledger with references</td></tr>
+        <tr><td><strong>Fiber Link</strong></td><td>Discourse tipping + creator withdrawal dashboard</td><td>Many optional payers → one creator vs. one funded pool → many eligible claimants with slots, expiry and multi-rule checks</td></tr>
+        <tr><td><strong>FiberPass / ShareCut</strong></td><td>Known-recipient B2B disbursement / merchant referral commissions</td><td>Public claim experience with eligibility gating and per-claimant invoice settlement</td></tr>
+        <tr><td><strong>fiber-paylink / FiberTap</strong></td><td>Merchant checkout links / website tipping</td><td>Opposite flow: DropLink distributes rewards to claimants</td></tr>
+        <tr><td><strong>Galxe / Zealy / Layer3</strong></td><td>EVM-centric quest platforms, points/XP, manual or gas-bound payouts</td><td>CKB/Fiber-native: no gas for claimants, custom UDT/Spore rules, invoice payouts with references; potential payout rail partner</td></tr>
+        <tr><td><strong>Batch senders / Merkle airdrops</strong></td><td>Known address lists or claim contracts, on-chain cost per recipient</td><td>No upfront address list or claim contract; social + on-chain rules combined; Fiber invoice payouts</td></tr>
+        <tr class="us"><td>DropLink</td><td>Funded CKB reward campaign with one public claim link</td><td>Automated multi-rule eligibility + atomic slot reservation + Fiber invoice payouts + reconciliation + payment ledger</td></tr>
+      </tbody>
+    </table>
+    <div class="tag-row"><span class="pill green"><span class="dot"></span>Moat: payout reliability engineering</span><span class="pill">Unified CKB + social eligibility</span><span class="pill">Fiber-native integration depth</span><span class="pill">First-mover in CKB/Fiber reward campaigns</span></div>
+    <div class="footer"><span>No direct equivalent found in Fiber showcase, Spark Program or current hackathon projects</span><span>9 / 13</span></div>
+  </section>
+
+  <!-- 10. Business model -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">10 / 13</span></div>
+    <div class="label">Business model</div>
+    <h2>Free for small community drops. Paid where value grows.</h2>
+    <div class="grid3" style="margin-top:22px">
+      <div class="card"><div class="num">01 · SaaS</div><h3>Creator / community plans</h3><p><strong style="color:var(--ink)">Free:</strong> limited active campaigns &amp; volume, DropLink branding.<br/><strong style="color:var(--ink)">Pro (~$19–49/mo):</strong> more campaigns, custom branding, API/webhooks, exports, priority reconciliation.</p></div>
+      <div class="card"><div class="num">02 · Managed pools</div><h3>Platform fee after escrow / mainnet</h3><p>Small fee (e.g. 1–2%, min/max) only on funded pools with real-value payouts; free on testnet and small community drops.</p></div>
+      <div class="card"><div class="num">03 · API / white-label</div><h3>Payout rail for platforms</h3><p>Usage-based pricing for wallets, quest platforms and DAOs embedding DropLink links or calling the payout API. White-label options later.</p></div>
+    </div>
+    <div class="grid2" style="margin-top:22px;align-items:stretch">
+      <div class="card soft"><h3 style="margin-top:0">Why the economics work</h3><ul class="checklist" style="margin-top:12px;gap:8px"><li style="font-size:14.5px">Observed Fiber routing cost per payout on testnet: ~0.0015–0.002 CKB — negligible vs. 1–10 CKB rewards</li><li style="font-size:14.5px">Primary costs are hosting (web + Postgres + Fiber node with disk), RPC and support — largely fixed per campaign</li><li style="font-size:14.5px">Illustrative: 10,000 CKB monthly rewards budget at 1% = 100 CKB/month pool revenue + SaaS subscription</li><li style="font-size:14.5px">Instrument cost per funded campaign and support minutes during design-partner phase before fixing prices</li></ul></div>
+      <div class="big-number-callout"><div class="k">Revenue alignment</div><div class="v">We earn when creators successfully distribute rewards.</div><p>Funding conversion, successful payouts and repeat campaigns are both our product North Star and our revenue drivers. Free tiers keep small communities on DropLink; API and Pro capture value as usage grows.</p></div>
+    </div>
+    <div class="footer"><span>Pricing is a plan — testnet MVP is free; no revenue is claimed today</span><span>10 / 13</span></div>
+  </section>
+
+  <!-- 11. GTM & validation -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">11 / 13</span></div>
+    <div class="label">Go-to-market</div>
+    <h2>Ecosystem-first pilots, then self-serve and API.</h2>
+    <div class="timeline" style="margin-top:20px">
+      <div class="phase"><div class="when">Now → 3 months</div><h3>Design partners on testnet</h3><ul><li>3–5 CKB/Fiber projects &amp; communities</li><li>White-glove campaign setup + faucet funding</li><li>Case studies with real payment references</li><li>Presence in Build on CKB, Nervos Talk, Discord/X, CKBoost, Spark</li><li>60–90s demo clips + walkthrough guides</li></ul></div>
+      <div class="phase"><div class="when">3 → 6 months</div><h3>Self-serve public beta</h3><ul><li>Open campaign creation with real CCC wallet auth + hosted Fiber node</li><li>Product-led loop: every claim page has “Create your own drop”</li><li>Co-marketing with quest/hackathon organizers and wallets</li><li>Launch free tier + Pro subscription</li></ul></div>
+      <div class="phase"><div class="when">6 → 12 months</div><h3>Mainnet, API &amp; integrations</h3><ul><li>Escrow / non-custodial funding, audits, stablecoin/RGB++ payouts</li><li>Public API + webhooks + SDK as CKB payout rail</li><li>Wallet, quest platform and DAO integrations</li><li>Sponsored campaigns &amp; regional expansion</li></ul></div>
+    </div>
+    <div class="grid2" style="margin-top:20px;align-items:stretch">
+      <div class="card tint"><h3 style="margin-top:0">90-day validation targets (hypotheses, not claims)</h3><div class="grid2" style="gap:10px 22px;margin-top:10px"><ul class="checklist" style="gap:8px"><li style="font-size:14px">10+ design-partner campaigns</li><li style="font-size:14px">≥ 80% funding conversion after creation</li><li style="font-size:14px">100+ verified claimants paid over Fiber</li></ul><ul class="checklist" style="gap:8px"><li style="font-size:14px">≥ 90% claim completion once eligible</li><li style="font-size:14px">3+ creators run a second campaign in 60 days</li><li style="font-size:14px">2+ partners embed a DropLink link/API</li></ul></div></div>
+      <div class="card"><h3 style="margin-top:0">Acquisition channels</h3><ul class="checklist" style="margin-top:10px;gap:7px"><li style="font-size:14px">Ecosystem partnerships &amp; co-hosted campaigns</li><li style="font-size:14px">Operator-led community content, demos &amp; tutorials</li><li style="font-size:14px">Viral “Create your own drop” loop on public claim pages</li><li style="font-size:14px">Developer funnel: API docs, templates, integration bounties</li></ul></div>
+    </div>
+    <div class="footer"><span>Funnel metrics: campaign → funded · link open → sign-in → eligible → invoice → paid · repeat creators · support time</span><span>11 / 13</span></div>
+  </section>
+
+  <!-- 12. Roadmap, risks, team -->
+  <section class="slide">
+    <div class="topline"><div class="brand"><span class="drop">Drop</span><span class="link">Link</span></div><span class="page-no">12 / 13</span></div>
+    <div class="label">Roadmap, risks &amp; team</div>
+    <h2>From testnet MVP to the CKB payout link.</h2>
+    <div class="grid2" style="margin-top:20px;align-items:start">
+      <div>
+        <div class="card"><h3 style="margin-top:0">Roadmap</h3>
+          <ul class="checklist" style="margin-top:10px;gap:8px">
+            <li style="font-size:14.5px"><strong style="color:var(--ink)">Now:</strong> testnet MVP, composable eligibility, Fiber payouts, ledger, tests, demo video</li>
+            <li style="font-size:14.5px"><strong style="color:var(--ink)">1–3 months:</strong> hosted demo, design partners, live social credentials, escrow/non-custodial design + refunds</li>
+            <li style="font-size:14.5px"><strong style="color:var(--ink)">3–6 months:</strong> mainnet readiness &amp; audit, UDT/stablecoin payouts, self-serve beta, API/webhooks/SDK</li>
+            <li style="font-size:14.5px"><strong style="color:var(--ink)">6–12 months:</strong> white-label payout rail, multi-node liquidity, hosted LSP, sponsored campaigns</li>
+          </ul>
+        </div>
+        <div class="card soft" style="margin-top:14px"><h3 style="margin-top:0">Key risks &amp; mitigations</h3>
+          <ul class="checklist" style="margin-top:10px;gap:7px">
+            <li style="font-size:13.5px">Managed funds trust → disclosed everywhere, testnet/small amounts first, escrow roadmap + refunds + audits</li>
+            <li style="font-size:13.5px">Fiber liquidity / failures → healthy channels, reconciliation, slot release, alerts, no blind resends</li>
+            <li style="font-size:13.5px">Competition → owned CKB/Fiber niche, reliability moat, API/integration path</li>
+            <li style="font-size:13.5px">Social API limits / sybil → provider gating, fail-closed checks, one social account per wallet, allowlists</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card tint"><h3 style="margin-top:0">Team</h3><p style="color:var(--ink-soft)"><strong style="color:var(--ink)">[Team name]</strong><br/>[Member names &amp; roles]<br/>[Advisors / contacts]</p><p style="margin-top:10px;font-size:13px">Built as a new project during the hackathon period. Team details are completed by the team in the submission form.</p></div>
+        <div class="card" style="margin-top:14px"><h3 style="margin-top:0">What we are asking for</h3><ul class="checklist" style="margin-top:10px;gap:8px"><li style="font-size:14px">Hackathon prize / incubation support to reach mainnet and escrow funding</li><li style="font-size:14px">Introductions to 3–5 CKB/Fiber design-partner communities</li><li style="font-size:14px">Feedback from Fiber/CKB DevRel on hosted LSP &amp; mainnet readiness</li><li style="font-size:14px">Possible collaboration with Fiber Link, wallets and quest platforms as a payout rail</li></ul></div>
+        <div class="card soft" style="margin-top:14px"><h3 style="margin-top:0">Honest status</h3><p>Working testnet MVP with real Fiber payouts and CKB eligibility. Social provider code is implemented and tested with mocked APIs — live provider verification requires free app credentials; clearly labeled in the product.</p></div>
+      </div>
+    </div>
+    <div class="footer"><span>Full business case &amp; risk register: docs/BUSINESS_CASE.md</span><span>12 / 13</span></div>
+  </section>
+
+  <!-- 13. Closing -->
+  <section class="slide dark cover" style="justify-content:center">
+    <svg class="watermark" width="560" height="560" viewBox="0 0 220 120" fill="none" aria-hidden="true">
+      <path d="M24 60C70 60 78 24 122 24M24 60H110M24 60C70 60 78 96 122 96M122 24C156 24 168 60 200 60M110 60H200M122 96C156 96 168 60 200 60" stroke="#7fe0b4" stroke-width="1.4" opacity=".6"/><circle cx="24" cy="60" r="8" fill="#7fe0b4"/><circle cx="122" cy="24" r="5" fill="#fff"/><circle cx="110" cy="60" r="6" fill="#58d39f"/><circle cx="122" cy="96" r="5" fill="#fff"/><circle cx="200" cy="60" r="8" fill="#58d39f"/>
+    </svg>
+    <div class="label" style="color:#7fe0b4">DropLink</div>
+    <h1 style="font-size:82px;margin-top:14px">One link.<br/>Every payout<span style="color:#7fe0b4">.</span></h1>
+    <div class="tagline" style="margin-top:24px">Create. Fund. Share. Distribute.</div>
+    <div class="sub" style="max-width:680px">For CKB and Fiber communities that want to reward people fairly, automatically, and in seconds.</div>
+    <div class="meta"><span class="pill"><span class="dot"></span>Working demo + video in submission</span><span class="pill">[Hosted URL · Git repo · Contact]</span></div>
+    <div class="footer" style="width:100%"><span>docs/BUSINESS_CASE.md · docs/SUBMISSION.md · docs/TEST_RESULTS.md</span><span>13 / 13</span></div>
+  </section>
+
+</div>
+</body>
+</html>
