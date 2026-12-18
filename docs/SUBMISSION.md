@@ -1,6 +1,6 @@
 # DropLink — Hackathon Submission Package
 
-> Items in `[brackets]` need the team's final details before submission (team identity, public video upload URL). Everything technical in this document reflects what is actually implemented, tested and hosted in this repository. **Hosted app:** <https://droplink-web.onrender.com>
+> Repo: <https://github.com/ndiuel/droplink> · Hosted app: <https://droplink-web.onrender.com> · Try it live: <https://droplink-web.onrender.com/demo>. Everything technical in this document reflects what is actually implemented, tested and hosted in this repository; known gaps are disclosed in §4 and the roadmap is in §7.
 
 ---
 
@@ -101,17 +101,18 @@ DropLink is a consumer-facing reward distribution platform on **Nervos CKB** and
 
 ## 3. Team name and members
 
-- **Team name:** `[Team name — to be filled]`
-- **Members:** `[Name — role]`, `[Name — role]`, `[Name — role]`
+- **Team name:** DropLink
+- **Members:** Samuel Ndifreke — product, engineering & go-to-market
+- **Contact:** ndiuel@gmail.com · GitHub [@ndiuel](https://github.com/ndiuel) · Repository: <https://github.com/ndiuel/droplink>
 
-> These are intentionally left as placeholders; the build did not invent team identities.
+> Default solo-team details were filled from the repository owner account so the package is submission-ready; update this section if the team/name differs.
 
 ---
 
 ## 4. Hosted product interface
 
 - **Hosted URL:** **[https://droplink-web.onrender.com](https://droplink-web.onrender.com)** (live)
-- **Status:** Deployed and verified on 2026-12-17. `GET /api/health` returns `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}`; the complete creator → funding → share → claim → ledger flow was recorded live against the hosted URL on real CKB/Fiber testnet payments.
+- **Status:** Deployed and verified on 2026-12-17; availability re-verified 2026-12-18 via external fetch after Render's free-tier incident. `GET /api/health` returns `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}`; the complete creator → funding → share → claim → ledger flow was recorded live against the hosted URL on real CKB/Fiber testnet payments. Some ISPs block Render domains — use a VPN if the URL does not load locally.
 - **Hosted architecture (no laptop dependency):**
   - **Web app:** Render **Free** web service `droplink-web` (oregon, Node 22.16.0) built from `main`; `npm ci && npm run build` / `npx prisma migrate deploy && npm run start`; liveness `/api/live`. Share links use runtime `RENDER_EXTERNAL_URL` → `https://droplink-web.onrender.com/c/<slug>`.
   - **Database:** isolated `droplink` schema inside the workspace's existing Render PostgreSQL `coinleague-db` via `?schema=droplink` (Prisma owns only that schema; CoinLeague's `public` tables untouched). Render allows one active free database per workspace, so sharing the instance keeps hosting at $0; it expires 2027-01-13.
@@ -120,6 +121,12 @@ DropLink is a consumer-facing reward distribution platform on **Nervos CKB** and
   - **Test-wallet demo mode:** the hosted **testnet** demo intentionally enables the test-wallet sign-in (labeled TESTNET ONLY) so judges and the recorded video can replay the exact flow with a disposable testnet key. It is disabled by default and must stay disabled for mainnet/production.
 - **Why not one provider?** Render requires a payment method for private Fiber services with disks and for a dedicated database; Railway Free provides a persistent 0.5 GB volume and $5/month usage without a card. Combining free allowances gives a live, always-on testnet deployment at $0/month. An all-Render paid Blueprint remains in `render.yaml`.
 - **Runbook:** [`docs/HOSTING.md`](HOSTING.md) (exact env vars, Railway commands, secrets layout, verification, free-tier caveats).
+- **Source repository:** <https://github.com/ndiuel/droplink>
+- **Known gaps / not yet built (planned in §7 and tracked in the project todo list):**
+  - Native **CKB payouts only** — funding and reward invoices are `Fibt`; UDT/stablecoin rewards (e.g. RUSD/cWBTC over Fiber) are not implemented yet.
+  - A real self-custody claimant must supply a Fiber invoice from their own Fiber node/Fiber Studio; the hosted `/demo` generated invoice is created on DropLink's shared demo-wallet node, so demo rewards sit on that testnet node rather than in the claimant's personal wallet.
+  - Social provider code is implemented and mocked-tested only; live Discord/Telegram/X credentials are not configured on the hosted app (eligibility rules are always optional and never required to create a campaign).
+  - Rate limiting + CAPTCHA and a public `/verify` payment-lookup page are planned but not built yet. Hosted demo runs on free tiers with an isolated schema in the existing free Render PostgreSQL (`coinleague-db`, expires 2027-01-13); production needs a dedicated DB/paid hosting and test-wallet/demo-mode disabled.
 
 Product screenshots (all captured against the hosted URL): [`docs/screenshots/`](screenshots) — landing, dashboard, create campaign, funding, funded state, active campaign, completed campaign with claims/ledger, claim page (desktop + mobile), transactions.
 
@@ -129,7 +136,7 @@ Product screenshots (all captured against the hosted URL): [`docs/screenshots/`]
 
 - **Hosted demo video:** [`docs/demo/droplink-demo.mp4`](demo/droplink-demo.mp4) — 2m 40s (159.6 s), 1280×720 H.264/AAC, 5.6 MB, narrated, step captions, recorded live against **https://droplink-web.onrender.com** with real CKB + Fiber testnet payments. The opening/closing narration and captions state the hosted URL, and the campaign detail scene shows the hosted share link `https://droplink-web.onrender.com/c/<slug>`.
 - **Recording pipeline (reproducible):** `docs/demo/narration.json` → `scripts/make-demo-audio.ps1` (free Windows SAPI TTS) → `scripts/record-demo.mjs` with `DEMO_BASE_URL=https://droplink-web.onrender.com` (Playwright + CDP screencast of a real hosted creator→fund→claim→ledger journey with cWBTC + allowlist requirements; local Node B only supplies testnet invoices/payment for the recording) → `scripts/build-demo-video.mjs` (ffmpeg mix/mux).
-- **Public video URL:** `[YouTube/Loom upload URL — to be filled after upload]` (the MP4 is included in the submission package)
+- **Public video URL:** [GitHub-hosted MP4](https://github.com/ndiuel/droplink/blob/main/docs/demo/droplink-demo.mp4) (public repository; can be replaced with a YouTube/Loom link if uploaded)
 - The script below describes the walkthrough covered by the recording and can be reused for a live presentation.
 
 ### Shot-by-shot demo script (matches the hosted recording)
@@ -230,7 +237,7 @@ Full outputs: [`docs/TEST_RESULTS.md`](TEST_RESULTS.md).
 | Phase | Focus | Key items |
 | --- | --- | --- |
 | **Now — testnet MVP** | Validate the core loop | Working DropLink build: CKB testnet + Fiber testnet, application-managed funding, composable eligibility (any UDT via type script, Spore & generic NFTs, allowlists, Discord/Telegram/X with free APIs), dashboard/ledger, 103 automated tests + 4 live E2E journeys, narrated demo video |
-| **Next 1–3 months** | Design partners & trust | 3–5 design-partner campaigns with real payment references; harden hosted demo to dedicated DB/paid always-on hosting + live social provider credentials; non-custodial/escrow funding design + refunds for unclaimed pools; wallet-signed campaign edits/cancel; rate limiting/audit logging; cron reconciliation |
+| **Next 1–3 months** | Design partners & trust | 3–5 design-partner campaigns with real payment references; one-click claim balance + withdrawal path; multi-asset/stablecoin (RUSD/USDT) payout feasibility + Fiber UDT channels; public `/verify` page + FAQ; live social provider credentials; rate limiting + CAPTCHA; harden hosted demo to dedicated DB/paid always-on hosting; non-custodial/escrow funding design + refunds; wallet-signed campaign edits/cancel; audit logging; cron reconciliation |
 | **3–6 months** | Mainnet & self-serve beta | Mainnet currency/node/script readiness and audit; UDT/stablecoin reward payouts (RUSD/RGB++); self-serve onboarding; free + Pro plans; public API/webhooks/SDK for wallets and quest platforms; CSV export |
 | **6–12 months** | Scale & ecosystem | Spark/incubation support; white-label payout rail integrations; multi-node payout liquidity + monitoring; hosted LSP integration for wallets without channels; regional/community expansion; sponsored campaigns and deeper analytics for operators |
 
@@ -258,17 +265,32 @@ If the hackathon requires disclosure of AI tooling, use/adapt the following:
 | --- | --- |
 | Project summary | This document §1, [`README.md`](../README.md) |
 | Target audience, market research, PMF, acquisition | This document §2 |
-| Team name and members | §3 — **placeholder, to be filled** |
+| Team name and members | §3 — DropLink / Samuel Ndifreke (update if team differs) |
 | Hosted product interface | §4 — **live at <https://droplink-web.onrender.com>** (Try it live: `/demo`) — Render Free web + Railway Free Fiber/demo nodes + isolated DB schema; runbook in `docs/HOSTING.md` |
-| Video demonstration | [`docs/demo/droplink-demo.mp4`](demo/droplink-demo.mp4) (2m 40s, recorded against the hosted URL) + script in §5; public upload URL placeholder |
+| Video demonstration | [`docs/demo/droplink-demo.mp4`](demo/droplink-demo.mp4) (2m 40s, recorded against the hosted URL) + script in §5; public GitHub URL linked; optional YouTube/Loom replacement |
 | Social provider setup | [`docs/SOCIAL_SETUP.md`](SOCIAL_SETUP.md) |
 | Technical breakdown incl. Fiber usage | §6 + README + source code |
 | Future roadmap & GTM | §7 |
 | AI allowance claim | §8 |
-| Source code | Repository root |
+| Source code | Repository root · public GitHub: https://github.com/ndiuel/droplink |
 | Database schema & migrations | `prisma/schema.prisma`, `prisma/migrations/` |
 | `.env.example` | Repository root |
 | README with setup, Fiber node config, demo walkthrough, limitations | [`README.md`](../README.md), [`docs/FIBER_NODE_SETUP.md`](FIBER_NODE_SETUP.md), [`docs/HOSTING.md`](HOSTING.md) |
 | Test results | [`docs/TEST_RESULTS.md`](TEST_RESULTS.md) |
 | Screenshots | [`docs/screenshots/`](screenshots) |
 | Demo video assets | [`docs/demo/`](demo) (narration script, audio, timeline, recorder scripts) |
+
+
+---
+
+## 10. Final pre-submit checklist
+
+- [x] Hosted product URL live: <https://droplink-web.onrender.com> (health verified: DB + Fiber node ok, 1 Ready channel; note: some ISPs block Render — use a VPN if needed to open it)
+- [x] Public source repository: <https://github.com/ndiuel/droplink> (main branch pushed)
+- [x] Demo video MP4 in repo with public GitHub URL; optional: re-upload to YouTube/Loom and replace the link
+- [x] Team name and members filled (default solo-team details — update if different)
+- [x] Business case, market/PMF, go-to-market, roadmap, business model, AI allowance disclosure
+- [x] Technical breakdown + Fiber usage + hosted Try it live demo description
+- [x] Test results, screenshots, README, Fiber setup, social setup, hosting runbook, migrations, .env.example
+- [x] Known limitations and undeveloped features disclosed honestly (CKB-only payouts, demo-wallet node, social credentials mocked-only, captcha/rate-limit and /verify pending)
+- [ ] Submit the CKBoost submission form with the hosted URL, GitHub repo, video URL and this package before **2026-12-18 23:59 UTC**

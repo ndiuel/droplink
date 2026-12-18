@@ -234,6 +234,12 @@ Render Free shares 750 instance hours/month per workspace across free web servic
 
 ---
 
+### Hosted availability note (2026-12-18)
+
+Render's free-tier web services experienced an incident on 2026-12-18 (17:31–21:48 UTC). After recovery, the hosted app was verified from an external fetch: `/api/live` → `{"ok":true,"service":"droplink"}` and `/api/health` → `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}`. Some ISPs block Render domains; a VPN was needed locally to open the URL. For production/judging reliability, move off Render Free to an always-on paid plan.
+
+---
+
 ## 6. Honest disclosure for judges
 
 - **Working:** hosted web UI, wallet sign-in, campaign creation (including the Social giveaway / Holder perk / Hackathon templates), real Fiber testnet funding invoices, server-side CKB eligibility checks (cWBTC / any UDT, Spore, allowlists), real Fiber payouts with confirmation/reconciliation, ledger, the hosted "Try it live" demo wallet flow (`/demo`), and hosted end-to-end demo video. No mocked payment flows in the product journey.

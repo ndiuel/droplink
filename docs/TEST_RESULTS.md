@@ -200,3 +200,10 @@ Running 4 tests using 1 worker
 - **Spore cluster-specific rule:** cluster filtering logic is covered by integration tests; live E2E exercises “any Spore” (the holder wallet owns testnet Spores, no specific cluster was minted for the test).
 - **Generic NFT collection rule:** logic is covered by integration tests (mocked ownership) and the same type-script lookup was verified live for cWBTC cells (`getTypeScriptCellCount` = 1); no separate NFT collection was minted.
 - **Hosted mainnet / production readiness:** not tested or claimed — the hosted deployment uses CKB + Fiber **testnet**, the test-wallet sign-in enabled intentionally (TESTNET ONLY label), an application-managed Fiber node, and a shared free Render PostgreSQL schema that expires 2027-01-13. Production hardening (dedicated DB, paid always-on hosting, test wallet disabled, escrow/mainnet) is future work documented in `docs/SUBMISSION.md` and `docs/BUSINESS_CASE.md`.
+
+
+## 7. Hosted availability + known gaps note (2026-12-18)
+
+- Render reported a **free-tier web service incident** on 2026-12-18 (17:31–21:48 UTC); the hosted app was verified reachable afterward via an external fetch: `GET https://droplink-web.onrender.com/api/live` returned `{"ok":true,"service":"droplink"}` and `GET /api/health` returned `{"ok":true,"db":true,"fiber":{"ok":true,"version":"0.10.1","channels":1}}`. Some ISPs block Render domains — use a VPN if the URL does not load locally.
+- **Not yet implemented / not live-tested:** stablecoin/UDT payouts (native CKB only; UDT invoices are rejected), one-click claim balance + withdrawal, public payment verification page/FAQ, rate limiting + CAPTCHA, live Discord/Telegram/X credentials (11 mocked social tests only), and a design-partner pilot with external users. These are tracked in the project todo list and §7 of `docs/SUBMISSION.md`.
+- **Demo video note:** the included MP4 was recorded before the latest visual refresh and natural-voice narration update; `scripts/make-demo-audio.py` (Edge TTS `en-US-AvaNeural`) is committed for the next re-record.
