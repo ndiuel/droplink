@@ -1,10 +1,10 @@
 {
-    "s7-outro":  14102,
-    "s3-fund":  12637,
-    "s5-claim":  23195,
-    "s6-dashboard":  13432,
-    "s2-create":  17191,
-    "s4-detail":  9403,
-    "s1-signin":  10713,
-    "s0-landing":  15277
+  "s0-landing": 11952,
+  "s1-signin": 11400,
+  "s2-create": 20208,
+  "s3-fund": 13920,
+  "s4-detail": 10032,
+  "s5-claim": 23904,
+  "s6-dashboard": 13776,
+  "s7-outro": 11352
 }

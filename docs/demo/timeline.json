@@ -1,66 +1,66 @@
 [
   {
     "id": "s0-landing",
-    "startMs": 6505,
-    "startEpochMs": 1797535866564,
-    "durationMs": 15277,
+    "startMs": 1149,
+    "startEpochMs": 1797634636548,
+    "durationMs": 11952,
     "caption": "— Live at droplink-web.onrender.com · Create. Fund. Share. Distribute.",
     "audio": "audio\\s0-landing.wav"
   },
   {
     "id": "s1-signin",
-    "startMs": 24968,
-    "startEpochMs": 1797535885027,
-    "durationMs": 10713,
+    "startMs": 14999,
+    "startEpochMs": 1797634650398,
+    "durationMs": 11400,
     "caption": "1 · Sign in with a CKB wallet",
     "audio": "audio\\s1-signin.wav"
   },
   {
     "id": "s2-create",
-    "startMs": 36600,
-    "startEpochMs": 1797535896659,
-    "durationMs": 17191,
-    "caption": "2 · Build a campaign with multiple eligibility rules",
+    "startMs": 27314,
+    "startEpochMs": 1797634662713,
+    "durationMs": 20208,
+    "caption": "2 · Build a campaign with optional eligibility rules",
     "audio": "audio\\s2-create.wav"
   },
   {
     "id": "s3-fund",
-    "startMs": 58954,
-    "startEpochMs": 1797535919013,
-    "durationMs": 12637,
+    "startMs": 50030,
+    "startEpochMs": 1797634685429,
+    "durationMs": 13920,
     "caption": "3 · Fund the pool with one Fiber payment",
     "audio": "audio\\s3-fund.wav"
   },
   {
     "id": "s4-detail",
-    "startMs": 73530,
-    "startEpochMs": 1797535933589,
-    "durationMs": 9403,
+    "startMs": 65431,
+    "startEpochMs": 1797634700830,
+    "durationMs": 10032,
     "caption": "4 · Share one link and track everything",
     "audio": "audio\\s4-detail.wav"
   },
   {
     "id": "s5-claim",
-    "startMs": 92022,
-    "startEpochMs": 1797535952081,
-    "durationMs": 23195,
-    "caption": "5 · A claimant checks eligibility and gets paid through Fiber",
+    "startMs": 82126,
+    "startEpochMs": 1797634717525,
+    "durationMs": 23904,
+    "caption": "5 · Claimants check eligibility and get paid over Fiber",
     "audio": "audio\\s5-claim.wav"
   },
   {
     "id": "s6-dashboard",
-    "startMs": 126944,
-    "startEpochMs": 1797535987003,
-    "durationMs": 13432,
+    "startMs": 116991,
+    "startEpochMs": 1797634752390,
+    "durationMs": 13776,
     "caption": "6 · The ledger updates with the Fiber payment reference",
     "audio": "audio\\s6-dashboard.wav"
   },
   {
     "id": "s7-outro",
-    "startMs": 144252,
-    "startEpochMs": 1797536004311,
-    "durationMs": 14102,
-    "caption": "— Live at droplink-web.onrender.com",
+    "startMs": 132572,
+    "startEpochMs": 1797634767971,
+    "durationMs": 11352,
+    "caption": "— Live on testnet at droplink-web.onrender.com",
     "audio": "audio\\s7-outro.wav"
   }
 ]

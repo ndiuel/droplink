@@ -139,7 +139,10 @@ async function typeInto(page, locator, text, delay = 14) {
 
 async function main() {
   const holderAddress = await deriveAddress(KEY_HOLDER);
-  const browser = await chromium.launch();
+  const hostResolver = process.env.DEMO_HOST_RESOLVER?.trim();
+  const browser = await chromium.launch({
+    args: hostResolver ? [`--host-resolver-rules=${hostResolver}`] : [],
+  });
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const page = await context.newPage();
@@ -307,7 +310,10 @@ async function main() {
   await page.waitForTimeout(600);
   await click(page, dialog.getByRole("button", { name: "Close", exact: true }));
 
-  await page.goto(shareUrl, { waitUntil: "networkidle" });
+  const localHttpShareUrl = BASE.startsWith("http://") && shareUrl.startsWith("https://")
+    ? shareUrl.replace(/^https:/, "http:")
+    : shareUrl;
+  await page.goto(localHttpShareUrl, { waitUntil: "networkidle" });
   await overlay(page, narration[5].caption);
   await scene("s5-claim", narration[5].caption, async () => {
     await page.waitForTimeout(1200);
